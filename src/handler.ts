@@ -1,0 +1,554 @@
+import {
+  AGENT_TOOLS_SCHEMA,
+  executeAgentActions,
+  runAgentTurn,
+  runSiteWorkflow,
+} from "./agent.js";
+import { artworkSvg } from "./artwork.js";
+import {
+  discoverRemoteMcpServer,
+  handleBuiltInMcpRequest,
+  invokeRemoteMcpTool,
+} from "./mcp.js";
+import {
+  DEFAULT_RECORD_SEED,
+  TEMPLATE_CATALOG,
+  defaultSiteConfigFor,
+  normalizeArtworkKey,
+} from "./seed.js";
+import { executeShellCommand, testShellBridgeConnection } from "./shell.js";
+import { DEFAULT_SITE_SLUG, normalizeTemplateId, sanitizeSlug } from "./store-utils.js";
+import { renderItemDetailHtml, renderSiteHtml } from "./templates.js";
+import { renderSiteThumbSvg } from "./thumbs.js";
+import type {
+  AgentAction,
+  AutonomeEnv,
+  ByoAgentConfig,
+  DataCollection,
+  DataRecord,
+  PublishedSite,
+  StoreFetcher,
+  TemplateId,
+  WorkspaceOverview,
+} from "./types.js";
+import { renderStudioHtml } from "./ui.js";
+
+const UNREGISTER_SW_JS = `self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    await self.registration.unregister();
+  })());
+});`;
+
+function defaultResolveStore(env: AutonomeEnv): StoreFetcher {
+  const id = env.WORKSPACE_STORE.idFromName("default");
+  return env.WORKSPACE_STORE.get(id);
+}
+
+async function forwardJson(
+  store: StoreFetcher,
+  origin: string,
+  internalPath: string,
+  method: string,
+  request?: Request,
+): Promise<Response> {
+  const sep = internalPath.includes("?") ? "&" : "?";
+  const target = `https://store${internalPath}${sep}origin=${encodeURIComponent(origin)}`;
+  const body =
+    request && method !== "GET" && method !== "DELETE" ? await request.text() : undefined;
+  const res = await store.fetch(target, {
+    method,
+    headers: { "content-type": "application/json", "x-public-origin": origin },
+    body,
+  });
+  return new Response(await res.text(), {
+    status: res.status,
+    headers: {
+      "content-type": res.headers.get("content-type") || "application/json",
+      "cache-control": "no-store",
+    },
+  });
+}
+
+export function createAutonomeHandler(
+  resolveStore: (env: AutonomeEnv) => StoreFetcher = defaultResolveStore,
+) {
+  return async (request: Request, env: AutonomeEnv): Promise<Response> => {
+    const url = new URL(request.url);
+    const origin = url.origin;
+    const pathname = url.pathname.replace(/\/+$/, "") || "/";
+    const store = resolveStore(env);
+
+    // Clear legacy cached service workers if someone visits on a reused origin
+    if (request.method === "GET" && pathname === "/sw.js") {
+      return new Response(UNREGISTER_SW_JS, {
+        headers: {
+          "content-type": "application/javascript; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
+    // Main Autonome OS Starter Control Plane
+    if (request.method === "GET" && pathname === "/") {
+      const html = renderStudioHtml({
+        workspaceName: env.WORKSPACE_NAME || "Autonome OS",
+        workspaceTagline:
+          env.WORKSPACE_TAGLINE ||
+          "Bring Your Own MCP, Shell & AI Agent — Hosted on Cloudflare Workers",
+        origin,
+      });
+      return new Response(html, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "no-store",
+        },
+      });
+    }
+
+    // Built-in Streamable HTTP MCP Server (/mcp)
+    if (pathname === "/mcp") {
+      return await handleBuiltInMcpRequest(request, store, origin, env.MCP_API_KEY);
+    }
+
+    // Published live sites (/sites/:slug and /sites/:slug/item/:id and /sites/:slug/api/*)
+    const siteItemMatch = pathname.match(/^\/sites\/([a-zA-Z0-9_-]+)\/item\/([a-zA-Z0-9_-]+)$/);
+    if (request.method === "GET" && siteItemMatch) {
+      const slug = sanitizeSlug(siteItemMatch[1]!);
+      const itemId = siteItemMatch[2]!;
+      const res = await store.fetch(
+        `https://store/internal/sites/${encodeURIComponent(slug)}?origin=${encodeURIComponent(origin)}`,
+      );
+      if (!res.ok) return new Response("Site not found", { status: 404 });
+      const data = (await res.json()) as {
+        site: PublishedSite;
+        records: DataRecord[];
+        collections: DataCollection[];
+      };
+      const record = data.records.find((r) => r.id === itemId);
+      if (!record) return new Response("Record not found", { status: 404 });
+      const html = renderItemDetailHtml(
+        {
+          site: data.site,
+          records: data.records,
+          collections: data.collections,
+          basePath: `/sites/${slug}`,
+          submitEndpoint: `/sites/${slug}/api/submit`,
+        },
+        record,
+      );
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    const siteRecordsMatch = pathname.match(/^\/sites\/([a-zA-Z0-9_-]+)\/api\/records$/);
+    if (request.method === "GET" && siteRecordsMatch) {
+      return forwardJson(store, origin, "/internal/records", "GET");
+    }
+
+    const siteSubmitMatch = pathname.match(/^\/sites\/([a-zA-Z0-9_-]+)\/api\/submit$/);
+    if (request.method === "POST" && siteSubmitMatch) {
+      return forwardJson(
+        store,
+        origin,
+        `/internal/sites/${sanitizeSlug(siteSubmitMatch[1]!)}/submit`,
+        "POST",
+        request,
+      );
+    }
+
+    const publicSiteMatch = pathname.match(/^\/sites\/([a-zA-Z0-9_-]+)$/);
+    if (request.method === "GET" && publicSiteMatch) {
+      const slug = sanitizeSlug(publicSiteMatch[1]!);
+      const res = await store.fetch(
+        `https://store/internal/sites/${encodeURIComponent(slug)}?origin=${encodeURIComponent(origin)}`,
+      );
+      if (res.status === 404) {
+        return new Response(`No published site found for "${slug}".`, { status: 404 });
+      }
+      if (!res.ok) return new Response("Unable to render site", { status: 502 });
+      const data = (await res.json()) as {
+        site: PublishedSite;
+        records: DataRecord[];
+        collections: DataCollection[];
+      };
+      const html = renderSiteHtml({
+        site: data.site,
+        records: data.records,
+        collections: data.collections,
+        basePath: `/sites/${slug}`,
+        submitEndpoint: `/sites/${slug}/api/submit`,
+      });
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    // SVG Artwork & Previews
+    const artMatch = pathname.match(/^\/api\/artwork\/([a-zA-Z0-9_-]+)$/);
+    if (request.method === "GET" && artMatch) {
+      return new Response(artworkSvg(normalizeArtworkKey(artMatch[1]!)), {
+        headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    const tplThumbMatch = pathname.match(/^\/api\/templates\/([a-zA-Z0-9_-]+)\/thumb\.svg$/);
+    if (request.method === "GET" && tplThumbMatch) {
+      const tplId = normalizeTemplateId(tplThumbMatch[1]);
+      return new Response(
+        renderSiteThumbSvg(tplId, defaultSiteConfigFor(tplId), DEFAULT_RECORD_SEED.length),
+        { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" } },
+      );
+    }
+
+    const siteThumbMatch = pathname.match(/^\/api\/sites\/([a-zA-Z0-9_-]+)\/thumb\.svg$/);
+    if (request.method === "GET" && siteThumbMatch) {
+      const slug = sanitizeSlug(siteThumbMatch[1]!);
+      const res = await store.fetch(
+        `https://store/internal/sites/${encodeURIComponent(slug)}?origin=${encodeURIComponent(origin)}`,
+      );
+      if (!res.ok) return new Response("Site not found", { status: 404 });
+      const data = (await res.json()) as { site: PublishedSite; records: DataRecord[] };
+      return new Response(
+        renderSiteThumbSvg(data.site.templateId, data.site.config, data.records.length),
+        { headers: { "content-type": "image/svg+xml; charset=utf-8", "cache-control": "no-store" } },
+      );
+    }
+
+    const tplPreviewMatch = pathname.match(/^\/api\/templates\/([a-zA-Z0-9_-]+)\/preview$/);
+    if (request.method === "GET" && tplPreviewMatch) {
+      const tplId = normalizeTemplateId(tplPreviewMatch[1]);
+      const ovRes = await store.fetch(
+        `https://store/internal/overview?origin=${encodeURIComponent(origin)}`,
+      );
+      if (!ovRes.ok) return new Response("Unable to load overview", { status: 502 });
+      const ov = (await ovRes.json()) as WorkspaceOverview;
+      const now = new Date().toISOString();
+      const html = renderSiteHtml({
+        site: {
+          slug: `preview-${tplId}`,
+          templateId: tplId,
+          config: defaultSiteConfigFor(tplId),
+          customCss: null,
+          customHtml: null,
+          publishedAt: now,
+          updatedAt: now,
+          liveUrl: `${origin}/sites/preview-${tplId}`,
+        },
+        records: ov.records,
+        collections: ov.collections,
+        basePath: "",
+        submitEndpoint: null,
+      });
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    const sitePreviewMatch = pathname.match(/^\/api\/sites\/([a-zA-Z0-9_-]+)\/preview$/);
+    if (request.method === "GET" && sitePreviewMatch) {
+      const slug = sanitizeSlug(sitePreviewMatch[1]!);
+      const res = await store.fetch(
+        `https://store/internal/sites/${encodeURIComponent(slug)}?origin=${encodeURIComponent(origin)}`,
+      );
+      if (!res.ok) return new Response("Site not found", { status: res.status });
+      const data = (await res.json()) as {
+        site: PublishedSite;
+        records: DataRecord[];
+        collections: DataCollection[];
+      };
+      const html = renderSiteHtml({
+        site: data.site,
+        records: data.records,
+        collections: data.collections,
+        basePath: "",
+        submitEndpoint: null,
+      });
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    // Core Studio REST API
+    if (request.method === "GET" && pathname === "/api/overview") {
+      return forwardJson(store, origin, "/internal/overview", "GET");
+    }
+    if ((request.method === "GET" || request.method === "POST") && pathname === "/api/collections") {
+      return forwardJson(
+        store,
+        origin,
+        "/internal/collections",
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    if ((request.method === "GET" || request.method === "POST") && pathname === "/api/records") {
+      return forwardJson(
+        store,
+        origin,
+        `/internal/records${url.search}`,
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    const delRecMatch = pathname.match(/^\/api\/records\/([a-zA-Z0-9_-]+)$/);
+    if (request.method === "DELETE" && delRecMatch) {
+      return forwardJson(store, origin, `/internal/records/${delRecMatch[1]}`, "DELETE");
+    }
+
+    if (request.method === "POST" && pathname === "/api/sites/draft") {
+      return forwardJson(store, origin, "/internal/sites/draft", "POST", request);
+    }
+    if (request.method === "POST" && pathname === "/api/sites/publish") {
+      return forwardJson(store, origin, "/internal/sites/publish", "POST", request);
+    }
+    if (request.method === "POST" && pathname === "/api/sites/preview") {
+      try {
+        const body = (await request.json()) as {
+          slug?: string;
+          templateId?: TemplateId;
+          config?: Partial<PublishedSite["config"]>;
+          customCss?: string | null;
+          customHtml?: string | null;
+        };
+        const ovRes = await store.fetch(
+          `https://store/internal/overview?origin=${encodeURIComponent(origin)}`,
+        );
+        const ov = (await ovRes.json()) as WorkspaceOverview;
+        const slug = sanitizeSlug(body.slug || DEFAULT_SITE_SLUG);
+        const existing = ov.sites.find((s) => s.slug === slug);
+        const templateId = normalizeTemplateId(body.templateId ?? existing?.templateId);
+        const site: PublishedSite = {
+          slug,
+          templateId,
+          config: {
+            ...defaultSiteConfigFor(templateId),
+            ...(existing && existing.templateId === templateId ? existing.config : {}),
+            ...(body.config ?? {}),
+          },
+          customCss: body.customCss !== undefined ? body.customCss : existing?.customCss ?? null,
+          customHtml: body.customHtml !== undefined ? body.customHtml : existing?.customHtml ?? null,
+          publishedAt: existing?.publishedAt ?? new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          liveUrl: `${origin}/sites/${slug}`,
+        };
+        const html = renderSiteHtml({
+          site,
+          records: ov.records,
+          collections: ov.collections,
+          basePath: "",
+          submitEndpoint: null,
+        });
+        const template = TEMPLATE_CATALOG.find((t) => t.id === templateId) ?? TEMPLATE_CATALOG[0]!;
+        return Response.json({ html, template });
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 400 });
+      }
+    }
+
+    const delSiteMatch = pathname.match(/^\/api\/sites\/([a-zA-Z0-9_-]+)$/);
+    if (request.method === "DELETE" && delSiteMatch) {
+      return forwardJson(store, origin, `/internal/sites/${delSiteMatch[1]}`, "DELETE");
+    }
+
+    // Per-site Threads & Workflows
+    const siteThrMatch = pathname.match(/^\/api\/sites\/([a-zA-Z0-9_-]+)\/threads$/);
+    if (siteThrMatch && (request.method === "GET" || request.method === "POST")) {
+      return forwardJson(
+        store,
+        origin,
+        `/internal/sites/${siteThrMatch[1]}/threads`,
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    const delThrMatch = pathname.match(/^\/api\/threads\/([a-zA-Z0-9_-]+)$/);
+    if (delThrMatch && request.method === "DELETE") {
+      return forwardJson(store, origin, `/internal/threads/${delThrMatch[1]}`, "DELETE");
+    }
+    const thrMsgsMatch = pathname.match(/^\/api\/threads\/([a-zA-Z0-9_-]+)\/messages$/);
+    if (thrMsgsMatch && (request.method === "GET" || request.method === "POST")) {
+      return forwardJson(
+        store,
+        origin,
+        `/internal/threads/${thrMsgsMatch[1]}/messages`,
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+
+    const siteWfMatch = pathname.match(/^\/api\/sites\/([a-zA-Z0-9_-]+)\/workflows$/);
+    if (siteWfMatch && (request.method === "GET" || request.method === "POST")) {
+      return forwardJson(
+        store,
+        origin,
+        `/internal/sites/${siteWfMatch[1]}/workflows`,
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    const wfRunMatch = pathname.match(/^\/api\/workflows\/([a-zA-Z0-9_-]+)\/run$/);
+    if (wfRunMatch && request.method === "POST") {
+      try {
+        const body = (await request.json().catch(() => ({}))) as {
+          threadId?: string;
+          byoAgent?: ByoAgentConfig | null;
+        };
+        const result = await runSiteWorkflow(store, env.AI, origin, {
+          workflowId: wfRunMatch[1]!,
+          threadId: body.threadId,
+          byoAgent: body.byoAgent,
+        });
+        return Response.json(result);
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 500 });
+      }
+    }
+    const wfDelMatch = pathname.match(/^\/api\/workflows\/([a-zA-Z0-9_-]+)$/);
+    if (wfDelMatch && request.method === "DELETE") {
+      return forwardJson(store, origin, `/internal/workflows/${wfDelMatch[1]}`, "DELETE");
+    }
+
+    // BYO Remote MCP Registry & Invocation
+    if ((request.method === "GET" || request.method === "POST") && pathname === "/api/mcp-servers") {
+      return forwardJson(
+        store,
+        origin,
+        "/internal/mcp-servers",
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    const mcpDelMatch = pathname.match(/^\/api\/mcp-servers\/([a-zA-Z0-9_-]+)$/);
+    if (mcpDelMatch && request.method === "DELETE") {
+      return forwardJson(store, origin, `/internal/mcp-servers/${mcpDelMatch[1]}`, "DELETE");
+    }
+    const mcpDiscoverMatch = pathname.match(/^\/api\/mcp-servers\/([a-zA-Z0-9_-]+)\/discover$/);
+    if (mcpDiscoverMatch && request.method === "POST") {
+      try {
+        const updated = await discoverRemoteMcpServer(store, origin, mcpDiscoverMatch[1]!);
+        return Response.json(updated);
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 502 });
+      }
+    }
+    const mcpCallMatch = pathname.match(/^\/api\/mcp-servers\/([a-zA-Z0-9_-]+)\/call$/);
+    if (mcpCallMatch && request.method === "POST") {
+      try {
+        const body = (await request.json()) as {
+          toolName?: string;
+          arguments?: Record<string, unknown>;
+        };
+        if (!body.toolName) {
+          return Response.json({ error: "`toolName` is required." }, { status: 400 });
+        }
+        const res = await invokeRemoteMcpTool(
+          store,
+          origin,
+          mcpCallMatch[1]!,
+          body.toolName,
+          body.arguments ?? {},
+        );
+        return Response.json(res);
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 502 });
+      }
+    }
+
+    // BYO Shell Bridges & Workspace Shell Execution
+    if ((request.method === "GET" || request.method === "POST") && pathname === "/api/shell-bridges") {
+      return forwardJson(
+        store,
+        origin,
+        "/internal/shell-bridges",
+        request.method,
+        request.method === "POST" ? request : undefined,
+      );
+    }
+    const brDelMatch = pathname.match(/^\/api\/shell-bridges\/([a-zA-Z0-9_-]+)$/);
+    if (brDelMatch && request.method === "DELETE") {
+      return forwardJson(store, origin, `/internal/shell-bridges/${brDelMatch[1]}`, "DELETE");
+    }
+    const brTestMatch = pathname.match(/^\/api\/shell-bridges\/([a-zA-Z0-9_-]+)\/test$/);
+    if (brTestMatch && request.method === "POST") {
+      try {
+        const updated = await testShellBridgeConnection(store, origin, brTestMatch[1]!);
+        return Response.json(updated);
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 502 });
+      }
+    }
+    if (request.method === "GET" && pathname === "/api/shell/history") {
+      return forwardJson(store, origin, "/internal/shell/history", "GET");
+    }
+    if (request.method === "POST" && pathname === "/api/shell/exec") {
+      try {
+        const body = (await request.json()) as { command?: string; bridgeId?: string };
+        if (!body.command?.trim()) {
+          return Response.json({ error: "`command` is required." }, { status: 400 });
+        }
+        const entry = await executeShellCommand(store, origin, {
+          command: body.command,
+          bridgeId: body.bridgeId,
+        });
+        return Response.json(entry);
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 400 });
+      }
+    }
+
+    // Agent API
+    if (request.method === "GET" && pathname === "/api/agent/schema") {
+      return Response.json({
+        name: "Autonome OS Starter Agent API",
+        endpoint: `${origin}/api/agent/execute`,
+        mcpEndpoint: `${origin}/mcp`,
+        method: "POST",
+        tools: AGENT_TOOLS_SCHEMA,
+      });
+    }
+    if (request.method === "POST" && pathname === "/api/agent/execute") {
+      try {
+        const body = (await request.json()) as { slug?: string; actions?: AgentAction[] };
+        if (!Array.isArray(body.actions)) {
+          return Response.json({ error: "`actions` array is required." }, { status: 400 });
+        }
+        return Response.json(
+          await executeAgentActions(store, origin, body.slug || DEFAULT_SITE_SLUG, body.actions),
+        );
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 400 });
+      }
+    }
+    if (request.method === "POST" && pathname === "/api/agent/chat") {
+      try {
+        const body = (await request.json()) as {
+          message?: string;
+          slug?: string;
+          threadId?: string;
+          history?: Array<{ role: "user" | "assistant"; content: string }>;
+          byoAgent?: ByoAgentConfig | null;
+        };
+        if (!body.message?.trim()) {
+          return Response.json({ error: "`message` is required." }, { status: 400 });
+        }
+        return Response.json(
+          await runAgentTurn(store, env.AI, origin, {
+            message: body.message,
+            slug: body.slug,
+            threadId: body.threadId,
+            history: body.history,
+            byoAgent: body.byoAgent,
+          }),
+        );
+      } catch (err) {
+        return Response.json({ error: (err as Error).message }, { status: 500 });
+      }
+    }
+
+    return new Response("Not found", { status: 404 });
+  };
+}
