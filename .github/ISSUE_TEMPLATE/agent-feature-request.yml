@@ -1,0 +1,43 @@
+name: Customize Autonome OS (AI Agent Feature Request)
+description: Describe a feature, template, MCP integration, or workflow change for your GitHub AI Agent to build as a Pull Request.
+title: "[Agent] "
+labels: ["enhancement", "agent-task"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe what you want your **GitHub Coding Agent** (Copilot Agent, Claude Code, Antigravity, or Cursor via GitHub MCP) to add or customize in this repository.
+        When merged to `main`, Cloudflare Workers Builds automatically deploys the updated OS!
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Primary Area to Customize
+      options:
+        - UI / Views (Adobe Spectrum 2)
+        - Website Templates (src/templates.ts)
+        - Data Collections / Schema (src/store.ts)
+        - BetterAuth Sign-In & Access Control (src/auth.ts)
+        - MCP Tools or Shell Bridge (src/mcp.ts / src/shell.ts)
+        - Multiple Areas / Full Vertical App
+    validations:
+      required: true
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should this OS do?
+      description: Describe the workflow, industry, or change in plain English.
+      placeholder: "Example: Turn this into a Client Portal for a video production studio with a 'Shoots' collection, custom intake form fields, and a dark Spectrum 2 dashboard."
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance Criteria
+      description: Checklist the agent should verify before opening the PR.
+      value: |
+        - Matches Adobe Spectrum 2 tokens in Light & Dark themes
+        - Works in both Durable Object store (src/store.ts) and memory store (src/memory-store.ts)
+        - `pnpm run typecheck`, `pnpm run test`, and `pnpm run bundle:check` pass

@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { matchesWhere, sortAuthRows, type AuthOpPayload } from "./auth-store-ops.js";
 import {
   DEFAULT_COLLECTION_SEED,
   DEFAULT_RECORD_SEED,
@@ -165,6 +166,15 @@ export class WorkspaceStore extends DurableObject<AutonomeEnv> {
         duration_ms INTEGER NOT NULL DEFAULT 0,
         created_at TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS auth_records (
+        model TEXT NOT NULL,
+        id TEXT NOT NULL,
+        data_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (model, id)
+      );
+      CREATE INDEX IF NOT EXISTS idx_auth_records_model ON auth_records(model);
     `);
 
     const colCount = sql.exec(`SELECT COUNT(*) AS cnt FROM collections`).one();
@@ -1163,6 +1173,86 @@ export class WorkspaceStore extends DurableObject<AutonomeEnv> {
     if (path === "/internal/shell/history" && request.method === "DELETE") {
       this.ctx.storage.sql.exec(`DELETE FROM shell_history`);
       return Response.json({ cleared: true });
+    }
+
+    // Generic JSON auth store backing BetterAuth (auth_records table)
+    if (path === "/internal/auth/op" && request.method === "POST") {
+      const payload = (await request.json()) as AuthOpPayload;
+      const model = String(payload.model || "user");
+      const loadModelRows = () =>
+        this.ctx.storage.sql
+          .exec(`SELECT data_json FROM auth_records WHERE model = ?`, model)
+          .toArray()
+          .map((r) => parseJson<Record<string, unknown>>(r.data_json, {}));
+
+      if (payload.op === "create") {
+        const record = { ...(payload.data ?? {}) };
+        const id = String(record.id || makeId("auth"));
+        record.id = id;
+        const now = new Date().toISOString();
+        this.ctx.storage.sql.exec(
+          `INSERT OR REPLACE INTO auth_records (model, id, data_json, updated_at) VALUES (?, ?, ?, ?)`,
+          model,
+          id,
+          JSON.stringify(record),
+          now,
+        );
+        return Response.json({ result: record });
+      }
+
+      const all = loadModelRows();
+      const matched = all.filter((r) => matchesWhere(r, payload.where));
+
+      if (payload.op === "findOne") {
+        return Response.json({ result: matched[0] ?? null });
+      }
+      if (payload.op === "findMany") {
+        const sorted = sortAuthRows(matched, payload.sortBy);
+        const start = Number(payload.offset ?? 0);
+        const end = payload.limit ? start + Number(payload.limit) : undefined;
+        return Response.json({ result: sorted.slice(start, end) });
+      }
+      if (payload.op === "count") {
+        return Response.json({ result: matched.length });
+      }
+      if (payload.op === "update" || payload.op === "updateMany") {
+        const targets = payload.op === "update" ? matched.slice(0, 1) : matched;
+        const now = new Date().toISOString();
+        let updatedCount = 0;
+        let lastUpdated: Record<string, unknown> | null = null;
+        for (const row of targets) {
+          const next = { ...row, ...(payload.update ?? {}) };
+          const id = String(next.id || row.id);
+          this.ctx.storage.sql.exec(
+            `INSERT OR REPLACE INTO auth_records (model, id, data_json, updated_at) VALUES (?, ?, ?, ?)`,
+            model,
+            id,
+            JSON.stringify(next),
+            now,
+          );
+          updatedCount += 1;
+          lastUpdated = next;
+        }
+        return Response.json({
+          result: payload.op === "update" ? lastUpdated : updatedCount,
+        });
+      }
+      if (payload.op === "delete" || payload.op === "deleteMany") {
+        const targets = payload.op === "delete" ? matched.slice(0, 1) : matched;
+        for (const row of targets) {
+          if (row.id) {
+            this.ctx.storage.sql.exec(
+              `DELETE FROM auth_records WHERE model = ? AND id = ?`,
+              model,
+              String(row.id),
+            );
+          }
+        }
+        return Response.json({
+          result: payload.op === "delete" ? (targets[0] ?? null) : targets.length,
+        });
+      }
+      return Response.json({ error: `Unsupported auth op: ${payload.op}` }, { status: 400 });
     }
 
     return Response.json({ error: "Not found" }, { status: 404 });

@@ -3,7 +3,12 @@ import { createAutonomeHandler } from "../src/handler.js";
 import { createMemoryStoreFetcher } from "../src/memory-store.js";
 import type { AutonomeEnv, WorkersAiBinding } from "../src/types.js";
 
-function makeTestEnv(options?: { aiResponse?: string; mcpApiKey?: string }) {
+function makeTestEnv(options?: {
+  aiResponse?: string;
+  mcpApiKey?: string;
+  authRequired?: boolean;
+  betterAuthSecret?: string;
+}) {
   const store = createMemoryStoreFetcher();
   const ai: WorkersAiBinding = {
     async run() {
@@ -16,9 +21,25 @@ function makeTestEnv(options?: { aiResponse?: string; mcpApiKey?: string }) {
     WORKSPACE_NAME: "Autonome OS",
     WORKSPACE_TAGLINE: "Bring Your Own MCP & Shell",
     ...(options?.mcpApiKey ? { MCP_API_KEY: options.mcpApiKey } : {}),
+    ...(options?.authRequired ? { AUTH_REQUIRED: "true" } : {}),
+    ...(options?.betterAuthSecret ? { BETTER_AUTH_SECRET: options.betterAuthSecret } : {}),
   };
   const handler = createAutonomeHandler(() => store);
   return { handler, env };
+}
+
+function extractCookies(res: Response): string {
+  const anyHeaders = res.headers as unknown as { getSetCookie?: () => string[] };
+  const raw =
+    typeof anyHeaders.getSetCookie === "function"
+      ? anyHeaders.getSetCookie()
+      : res.headers.get("set-cookie")
+        ? [res.headers.get("set-cookie")!]
+        : [];
+  return raw
+    .map((c) => c.split(";")[0]?.trim())
+    .filter(Boolean)
+    .join("; ");
 }
 
 afterEach(() => {
@@ -32,8 +53,12 @@ describe("Autonome OS Starter end-to-end Worker", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("Autonome OS");
+    expect(html).toContain("--s2-accent: #3b63fb");
+    expect(html).toContain("Essentials &amp; Theme");
     expect(html).toContain("MCP &amp; Shell");
     expect(html).toContain("Published Sites");
+    expect(res.headers.get("x-request-id")).toBeTruthy();
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
     expect(scriptMatch).not.toBeNull();
     expect(() => new Function(scriptMatch![1]!)).not.toThrow();
@@ -357,5 +382,79 @@ describe("Autonome OS Starter end-to-end Worker", () => {
     expect(chatData.executedActions[0]?.tool).toBe("call_mcp_tool");
     expect(chatData.executedActions[0]?.ok).toBe(true);
     expect(chatData.executedActions[0]?.summary).toContain("remote-crm.sync_leads");
+  });
+
+  it("exposes /api/health diagnostics and enforces BetterAuth signup, session & AUTH_REQUIRED protection", async () => {
+    const { handler, env } = makeTestEnv({
+      authRequired: true,
+      betterAuthSecret: "super-long-test-secret-for-better-auth-12345",
+    });
+
+    const healthRes = await handler(new Request("https://starter.example/api/health"), env);
+    expect(healthRes.status).toBe(200);
+    const health = (await healthRes.json()) as {
+      ok: boolean;
+      designSystem: string;
+      auth: { provider: string; authRequired: boolean; customSecretConfigured: boolean };
+    };
+    expect(health.ok).toBe(true);
+    expect(health.designSystem).toBe("Adobe Spectrum 2");
+    expect(health.auth.provider).toBe("better-auth");
+    expect(health.auth.authRequired).toBe(true);
+    expect(health.auth.customSecretConfigured).toBe(true);
+
+    // Unauthenticated /api/overview is blocked when AUTH_REQUIRED=true
+    const unauthOv = await handler(new Request("https://starter.example/api/overview"), env);
+    expect(unauthOv.status).toBe(401);
+
+    // Sign up a real BetterAuth user backed by WorkspaceStore
+    const signupRes = await handler(
+      new Request("https://starter.example/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "content-type": "application/json", Origin: "https://starter.example" },
+        body: JSON.stringify({
+          name: "Alex Tutorial",
+          email: "alex@autonome.dev",
+          password: "password12345",
+        }),
+      }),
+      env,
+    );
+    expect(signupRes.status).toBe(200);
+    const cookieHeader = extractCookies(signupRes);
+    expect(cookieHeader).toContain("better-auth.session_token");
+
+    // Authenticated request with session cookie succeeds
+    const authOv = await handler(
+      new Request("https://starter.example/api/overview", {
+        headers: { cookie: cookieHeader },
+      }),
+      env,
+    );
+    expect(authOv.status).toBe(200);
+
+    // Sign out clears session, then sign-in works again
+    const signoutRes = await handler(
+      new Request("https://starter.example/api/auth/sign-out", {
+        method: "POST",
+        headers: { cookie: cookieHeader, Origin: "https://starter.example" },
+      }),
+      env,
+    );
+    expect(signoutRes.status).toBe(200);
+
+    const signinRes = await handler(
+      new Request("https://starter.example/api/auth/sign-in/email", {
+        method: "POST",
+        headers: { "content-type": "application/json", Origin: "https://starter.example" },
+        body: JSON.stringify({
+          email: "alex@autonome.dev",
+          password: "password12345",
+        }),
+      }),
+      env,
+    );
+    expect(signinRes.status).toBe(200);
+    expect(extractCookies(signinRes)).toContain("better-auth.session_token");
   });
 });

@@ -211,6 +211,12 @@ export interface AutonomeEnv {
   WORKSPACE_NAME?: string;
   WORKSPACE_TAGLINE?: string;
   MCP_API_KEY?: string;
+  BETTER_AUTH_SECRET?: string;
+  AUTH_REQUIRED?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 }
 
 export interface ByoAgentConfig {

@@ -6,6 +6,19 @@ import {
 } from "./agent.js";
 import { artworkSvg } from "./artwork.js";
 import {
+  createAuth,
+  getAuthPublicStatus,
+  getSessionFromRequest,
+  isAuthRequired,
+} from "./auth.js";
+import {
+  checkRateLimit,
+  clientIpFrom,
+  logStructured,
+  makeRequestId,
+  withSecurityHeaders,
+} from "./essentials.js";
+import {
   discoverRemoteMcpServer,
   handleBuiltInMcpRequest,
   invokeRemoteMcpTool,
@@ -76,10 +89,47 @@ export function createAutonomeHandler(
   resolveStore: (env: AutonomeEnv) => StoreFetcher = defaultResolveStore,
 ) {
   return async (request: Request, env: AutonomeEnv): Promise<Response> => {
+    const started = Date.now();
+    const requestId = makeRequestId();
     const url = new URL(request.url);
     const origin = url.origin;
     const pathname = url.pathname.replace(/\/+$/, "") || "/";
     const store = resolveStore(env);
+
+    const response = await dispatchRoute({
+      request,
+      env,
+      url,
+      origin,
+      pathname,
+      store,
+      requestId,
+    });
+
+    logStructured({
+      requestId,
+      method: request.method,
+      path: pathname,
+      status: response.status,
+      durationMs: Date.now() - started,
+    });
+
+    return withSecurityHeaders(response, requestId, {
+      allowFrame: pathname.endsWith("/preview"),
+    });
+  };
+}
+
+async function dispatchRoute(ctx: {
+  request: Request;
+  env: AutonomeEnv;
+  url: URL;
+  origin: string;
+  pathname: string;
+  store: StoreFetcher;
+  requestId: string;
+}): Promise<Response> {
+  const { request, env, url, origin, pathname, store, requestId } = ctx;
 
     // Clear legacy cached service workers if someone visits on a reused origin
     if (request.method === "GET" && pathname === "/sw.js") {
@@ -106,6 +156,49 @@ export function createAutonomeHandler(
           "cache-control": "no-store",
         },
       });
+    }
+
+    // Health & BetterAuth endpoints (always accessible)
+    if (request.method === "GET" && pathname === "/api/health") {
+      return Response.json({
+        ok: true,
+        requestId,
+        workspace: env.WORKSPACE_NAME || "Autonome OS",
+        designSystem: "Adobe Spectrum 2",
+        auth: {
+          provider: "better-auth",
+          authRequired: isAuthRequired(env),
+          customSecretConfigured: Boolean(env.BETTER_AUTH_SECRET?.trim()),
+          githubOAuthConfigured: Boolean(
+            env.GITHUB_CLIENT_ID?.trim() && env.GITHUB_CLIENT_SECRET?.trim(),
+          ),
+          googleOAuthConfigured: Boolean(
+            env.GOOGLE_CLIENT_ID?.trim() && env.GOOGLE_CLIENT_SECRET?.trim(),
+          ),
+        },
+        mcpAuthRequired: Boolean(env.MCP_API_KEY?.trim()),
+        workersAiBound: Boolean(env.AI),
+      });
+    }
+
+    if (request.method === "GET" && pathname === "/api/auth-status") {
+      return Response.json(await getAuthPublicStatus(store, env, origin, request));
+    }
+
+    if (pathname === "/api/auth" || pathname.startsWith("/api/auth/")) {
+      const auth = createAuth(store, env, origin);
+      return await auth.handler(request);
+    }
+
+    // Optional BetterAuth protection for workspace /api/* routes when AUTH_REQUIRED=true
+    if (pathname.startsWith("/api/") && isAuthRequired(env)) {
+      const session = await getSessionFromRequest(store, env, origin, request);
+      if (!session?.user) {
+        return Response.json(
+          { error: "Authentication required. Sign in via BetterAuth.", authRequired: true },
+          { status: 401 },
+        );
+      }
     }
 
     // Built-in Streamable HTTP MCP Server (/mcp)
@@ -151,6 +244,13 @@ export function createAutonomeHandler(
 
     const siteSubmitMatch = pathname.match(/^\/sites\/([a-zA-Z0-9_-]+)\/api\/submit$/);
     if (request.method === "POST" && siteSubmitMatch) {
+      const rl = checkRateLimit(`submit:${clientIpFrom(request)}`, 20, 60_000);
+      if (!rl.allowed) {
+        return Response.json(
+          { error: `Rate limit exceeded. Retry in ${rl.retryAfterSeconds}s.` },
+          { status: 429 },
+        );
+      }
       return forwardJson(
         store,
         origin,
@@ -525,6 +625,13 @@ export function createAutonomeHandler(
     }
     if (request.method === "POST" && pathname === "/api/agent/chat") {
       try {
+        const rl = checkRateLimit(`chat:${clientIpFrom(request)}`, 30, 60_000);
+        if (!rl.allowed) {
+          return Response.json(
+            { error: `Rate limit exceeded. Retry in ${rl.retryAfterSeconds}s.` },
+            { status: 429 },
+          );
+        }
         const body = (await request.json()) as {
           message?: string;
           slug?: string;
@@ -550,5 +657,4 @@ export function createAutonomeHandler(
     }
 
     return new Response("Not found", { status: 404 });
-  };
 }

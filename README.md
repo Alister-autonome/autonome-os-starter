@@ -2,9 +2,20 @@
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Alister-autonome/autonome-os-starter)
 
-**An open-source Cloudflare Workers agentic studio with Bring-Your-Own MCP, Shell Bridge, SQLite Durable Object collections, and an AI Website Studio.**
+**An open-source Cloudflare Workers agentic OS with BetterAuth, Adobe Spectrum 2 styling, Bring-Your-Own MCP, Shell Bridge, SQLite Durable Object collections, and an AI Website Studio.**
 
-Built as a clean, forkable starter repository and companion base for the **Autonome YouTube Tutorial** — deploy once to your own Cloudflare account in under 3 minutes (no terminal required), connect your own MCP servers and Shell, and customize websites or workflows with Cloudflare Workers AI or your own OpenAI / Anthropic key.
+Built as a starter platform and companion base for the **Autonome YouTube Tutorial** — click **Deploy to Cloudflare** (no terminal required), sign up with **BetterAuth**, customize with **Workers AI** or your own **GitHub / MCP / Coding Agent**, and evolve the OS itself via Pull Requests.
+
+---
+
+## What's Pre-Wired ("Essentials Included")
+
+- **Adobe Spectrum 2 Design System ([src/design-system/spectrum.ts](src/design-system/spectrum.ts)):** Complete Light & Dark token scale (`--s2-canvas`, `--s2-layer`, `--s2-accent`, semantic pills, pill CTA buttons, WCAG focus rings) inspectable live under **Essentials & Theme**. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+- **BetterAuth Stored Inside Durable Objects ([src/auth.ts](src/auth.ts)):** Full Email/Password sign-up/sign-in + optional GitHub & Google OAuth backed directly by the `auth_records` SQLite table in `WorkspaceStore` (zero external database or separate D1 binding needed).
+- **Production Runtime Essentials ([src/essentials.ts](src/essentials.ts)):** `GET /api/health` diagnostics, `X-Request-Id` tracing, security headers (`nosniff`, `Referrer-Policy`, `X-Frame-Options`), structured logs, and edge rate limiting.
+- **Built-in MCP Server (`/mcp`) + BYO Remote MCP Client ([src/mcp.ts](src/mcp.ts)):** Expose workspace tools externally AND connect remote Streamable HTTP / SSE MCP servers internally.
+- **Workspace Shell & BYO Shell Bridge ([src/shell.ts](src/shell.ts)):** Browser terminal drawer (`Ctrl+\``) + attachable zero-dependency Node bridge (`examples/local-shell-bridge/server.mjs`).
+- **GitHub & Agent Self-Modification Playbook ([AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.github/](.github/)):** Built-in instructions and Issue templates so GitHub Agents, Claude Code, Cursor, or Antigravity know your exact rules and tests before opening PRs.
 
 ---
 
@@ -12,90 +23,72 @@ Built as a clean, forkable starter repository and companion base for the **Auton
 
 ```mermaid
 flowchart LR
-  User["Browser Studio UI (Light/Dark + Shell + ⌘K)"] --> Worker["Cloudflare Worker (src/index.ts -> src/handler.ts)"]
+  User["Studio UI (Adobe Spectrum 2 + BetterAuth + Shell + ⌘K)"] --> Worker["Cloudflare Worker (src/index.ts -> src/handler.ts)"]
   ExternalMCP["Claude Desktop / Cursor / VS Code / Antigravity"] -->|"POST /mcp (JSON-RPC 2.0)"| Worker
-  Worker --> DO["SQLite Durable Object (WorkspaceStore)"]
+  GitHubAgent["GitHub Agent / Claude Code / Cursor"] -->|"PR + Workers Builds Auto-Deploy"| Worker
+  Worker --> DO["SQLite Durable Object (WorkspaceStore + BetterAuth)"]
   Worker -->|"Workers AI or BYO LLM"| Agent["AI Agent & Workflows (src/agent.ts)"]
   Worker -->|"Streamable HTTP / SSE"| RemoteMCP["BYO Remote MCP & Cloudflare MCP Servers"]
   Worker -->|"Bearer HTTP + cloudflared"| Bridge["BYO Local Shell Bridge (examples/local-shell-bridge)"]
   Worker --> LiveSites["Published Sites (/sites/:slug)"]
 ```
 
-### What's Included
-
-- **Zero External Databases:** One SQLite-backed Durable Object (`WorkspaceStore`) stores Collections, Records, Published Sites, persisted AI Chat Threads, Site Workflows, Registered MCP Servers, Shell Bridges, and Terminal History.
-- **Built-in MCP Server (`/mcp`):** Expose 10 workspace tools to Claude Desktop, Cursor, VS Code, or any MCP client. Optionally lock down with a Cloudflare Secret (`MCP_API_KEY`).
-- **Bring Your Own MCP Servers (`src/mcp.ts`):** Register any Streamable HTTP or SSE MCP server (including Cloudflare MCP servers or your own custom MCP Workers), auto-discover `tools/list`, test tools in the UI or Shell, and let your AI Studio Agent call them directly.
-- **Bring Your Own Shell (`src/shell.ts` + `examples/local-shell-bridge/server.mjs`):** Toggle the built-in `>_ Shell` drawer (`Ctrl+\``) anywhere in the UI, or execute local OS commands via the included Node bridge + `cloudflared tunnel`.
-- **6 Starter Site Templates (`src/templates.ts`):** `atelier-studio`, `saas-prism`, `obsidian-noir`, `directory-hub`, `founder-folio`, and `kinetic-launch` — synced live to SQLite Data Collections and editable with Workers AI or your own OpenAI / Anthropic key.
-
 ---
 
-## Tutorial: Deploy on Cloudflare (No Coding Required)
+## Tutorial 1: Deploy on Cloudflare (No Coding Required)
 
-This starter uses **Cloudflare Directly** (**Deploy to Cloudflare** + Cloudflare's built-in **Workers Builds**) instead of GitHub Actions so non-technical users don't have to create Cloudflare API tokens, copy Account IDs, or maintain workflow YAML files. Everything runs on the **Cloudflare Workers Free plan**.
+This starter uses **Cloudflare Directly** (**Deploy to Cloudflare** + **Workers Builds**) instead of GitHub Actions deployments so non-technical users never need to generate Cloudflare API tokens or manage deploy secrets manually. Everything runs on the **Cloudflare Workers Free plan**.
 
 ### What You Need (Both Free)
 1. A free **GitHub** account — [github.com](https://github.com)
 2. A free **Cloudflare** account — [dash.cloudflare.com](https://dash.cloudflare.com)
 
 ### Step 1: Click "Deploy to Cloudflare"
+Click the **Deploy to Cloudflare** badge above (or open [`https://deploy.workers.cloudflare.com/?url=https://github.com/Alister-autonome/autonome-os-starter`](https://deploy.workers.cloudflare.com/?url=https://github.com/Alister-autonome/autonome-os-starter)):
+1. Sign in to **Cloudflare** and click **Connect GitHub** (Cloudflare creates your own GitHub copy of this repo and turns on auto-deploy on push).
+2. Keep defaults (`npx wrangler deploy`) and click **Create and deploy**.
+3. Open your live `https://<your-worker>.workers.dev` URL!
 
-Click the **Deploy to Cloudflare** badge at the top of this page (or open [`https://deploy.workers.cloudflare.com/?url=https://github.com/Alister-autonome/autonome-os-starter`](https://deploy.workers.cloudflare.com/?url=https://github.com/Alister-autonome/autonome-os-starter)).
+> **Manual Dashboard Import:** If you forked this repo on GitHub first, open **Cloudflare Dashboard → Compute (Workers) → Workers & Pages → Create → Import a repository**, select your fork, keep `npx wrangler deploy`, and click **Deploy**.
 
-1. Sign in to your **Cloudflare** account if prompted.
-2. Click **Connect GitHub** and authorize Cloudflare so it can create a copy of the starter repository on your GitHub and enable automatic deploys whenever you push changes.
-3. On the setup screen:
-   - **Repository name:** Leave as `autonome-os-starter` (or choose your own name, e.g. `my-agent-os`).
-   - **Worker name:** Leave as `autonome-os-starter` (or customize it — this becomes part of your `*.workers.dev` URL).
-   - **Build / Deploy commands:** Leave defaults (`npx wrangler deploy`). Cloudflare automatically provisions your SQLite Durable Object (`WorkspaceStore`) and Workers AI binding (`AI`) from `wrangler.jsonc`.
-4. Click **Create and deploy** and wait ~60–90 seconds for the first build to complete.
+### Step 2: Enable BetterAuth Sign-In Protection (Optional)
+Out of the box, the UI opens in **Open Demo Mode** so tutorials work immediately, while **BetterAuth** (`/api/auth/*`) is already active (test **Sign In** in the top bar anytime!). When you are ready to lock down your Studio API:
 
-> **Alternative (Manual Dashboard Import):** If you already forked this repo manually on GitHub, open **Cloudflare Dashboard → Compute (Workers) → Workers & Pages → Create → Import a repository**, select your fork of `autonome-os-starter`, keep `npx wrangler deploy` as the deploy command, and click **Deploy**.
-
-### Step 2: Open Your Live Studio
-
-Click the live URL displayed after deployment (for example, `https://autonome-os-starter.<your-subdomain>.workers.dev`). There is no login wall — you land straight inside your studio:
-
-- **Overview:** View live stats and open your two starter websites (`/sites/autonome-lab` and `/sites/pulse-launch`).
-- **Templates:** Preview all 6 starter templates and click **Publish Site →** to launch new sites in seconds.
-- **AI Studio:** Select any site under **Published Sites** in the left sidebar and type changes in plain English (e.g., *"Switch to obsidian-noir, change buttons to royal blue, and publish"*).
-- **Data Collections:** Browse and edit your SQLite records (`projects`, `services`, `contacts`). Form submissions from your live websites automatically save into `contacts`.
-
-### Step 3: Lock Down Your `/mcp` Endpoint (Recommended)
-
-Your Worker automatically exposes a remote MCP server at `https://<your-worker>.workers.dev/mcp`. Before connecting tools or sharing your link, add a secret Bearer key:
-
-1. In **Cloudflare Dashboard**, open your `autonome-os-starter` Worker.
-2. Go to **Settings → Variables and Secrets → + Add**.
-3. Choose **Secret**:
-   - **Variable name:** `MCP_API_KEY`
-   - **Value:** Any long random password or secret string you create.
-4. Click **Deploy / Save**.
-
-Once `MCP_API_KEY` is set, any external client calling `/mcp` must supply `Authorization: Bearer <YOUR_MCP_API_KEY>`.
-
-### Step 4: Optional Custom Domain & Your Own AI Key
-
-- **Custom Domain:** In **Cloudflare Dashboard → your Worker → Settings → Domains & Routes → + Add → Custom Domain**, type any domain managed in Cloudflare (SSL certificates are provisioned automatically).
-- **Bring Your Own AI Key (OpenAI / Anthropic / OpenRouter):** Inside **AI Studio → Agent tab**, check **Enable BYO Agent Key**, choose your provider, paste your API key (saved strictly in your browser `localStorage`), and click **Save Agent Settings**.
+1. In **Cloudflare Dashboard**, open your Worker → **Settings → Variables and Secrets → + Add**:
+   - **Secret** `BETTER_AUTH_SECRET`: any 32+ character random secret string.
+   - **Text** (or Secret) `AUTH_REQUIRED`: `true`
+   - **Secret** `MCP_API_KEY` *(recommended)*: Bearer password for `/mcp`.
+2. *(Optional Social Sign-In)* Add `GITHUB_CLIENT_ID` + `GITHUB_CLIENT_SECRET` or `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` with callback URL:
+   - GitHub: `https://<your-worker>.workers.dev/api/auth/callback/github`
+   - Google: `https://<your-worker>.workers.dev/api/auth/callback/google`
+3. Click **Deploy / Save**. Refreshing your URL now presents the **Adobe Spectrum 2 BetterAuth Sign-In** screen!
 
 ---
 
-## Two-Way MCP Guide (Point Your Own MCP & Cloudflare)
+## Tutorial 2: Customize the OS Itself (Point Your GitHub Agent or MCP at Your Fork)
 
-Autonome OS works as **both** a remote MCP Server you control from AI apps **and** an MCP Client that connects out to your own MCP servers or Cloudflare MCPs.
+Because Cloudflare connected your deployment to your GitHub fork, **any Pull Request merged to `main` automatically rebuilds and redeploys your live Cloudflare Worker**. You can reshape this starter into a SaaS portal, internal ops dashboard, CRM, or creator platform using an AI agent:
 
-### Option A: Point Your MCP Client *AT* Autonome OS (`/mcp`)
+### Path 1: GitHub Issues + Coding Agents (Zero Local Setup)
+1. Open your forked repository on GitHub and go to **Issues → New issue → Customize Autonome OS (AI Agent Feature Request)**.
+2. Describe the feature or vertical you want in plain English (e.g., *"Add a 'Clients' SQLite collection, a Billing summary tab styled in Adobe Spectrum 2, and keep all tests passing"*).
+3. Assign your GitHub Coding Agent (or use **Claude Code / Cursor / Antigravity** connected to GitHub via the GitHub MCP server).
+4. The agent automatically reads [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), and [.github/copilot-instructions.md](.github/copilot-instructions.md), updates the code + tests, and opens a **Pull Request**.
+5. GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs `typecheck`, `test`, and `bundle:check` automatically, and Cloudflare generates a live Preview URL on the PR.
+6. Click **Merge pull request** → Cloudflare deploys your updated OS to production in ~60 seconds!
 
-Use this when you want **Claude Desktop**, **Cursor**, **VS Code**, or **Antigravity** to edit your sites, manage SQLite records, or run workflows remotely via JSON-RPC 2.0.
-
-Your MCP URL:
+### Path 2: Local / IDE Agents (Antigravity, Claude Code, Cursor)
+Clone your fork and give your agent a starter prompt:
 ```text
-https://<your-worker>.workers.dev/mcp
+Read AGENTS.md and docs/DESIGN_SYSTEM.md. Turn this starter into a [YOUR NICHE] portal with a new SQLite collection in src/store.ts (and src/memory-store.ts), a dedicated Adobe Spectrum 2 view in src/ui.ts, and full Vitest test coverage.
 ```
 
-#### Cursor (`.cursor/mcp.json`) / VS Code / Antigravity
+---
+
+## Tutorial 3: Two-Way MCP & Cloudflare Guide
+
+### Option A: Point Your MCP Client *AT* Autonome OS (`/mcp`)
+Connect **Claude Desktop**, **Cursor** (`.cursor/mcp.json`), **VS Code**, or **Antigravity**:
 
 ```json
 {
@@ -109,80 +102,28 @@ https://<your-worker>.workers.dev/mcp
   }
 }
 ```
-*(Omit the `headers` block if you have not configured `MCP_API_KEY`.)*
-
-#### Claude Desktop
-
-- **Via Claude Settings → Connectors (Recommended for non-technical users):** Click **Add custom connector**, paste `https://<your-worker>.workers.dev/mcp`, and save.
-- **Via `claude_desktop_config.json` (if using local `mcp-remote` bridge):**
-
-```json
-{
-  "mcpServers": {
-    "autonome-os": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "mcp-remote",
-        "https://<your-worker>.workers.dev/mcp",
-        "--header",
-        "Authorization: Bearer YOUR_MCP_API_KEY"
-      ]
-    }
-  }
-}
-```
-
-#### Tools Exposed by `/mcp`
-`list_sites` · `switch_template` · `update_site_config` · `update_custom_code` · `publish_site` · `list_records` · `upsert_record` · `delete_record` · `list_workflows` · `ping_workspace`
-
----
+*(In **Claude Desktop → Settings → Connectors**, add `https://<your-worker>.workers.dev/mcp` directly, or use `npx -y mcp-remote` in `claude_desktop_config.json`.)*
 
 ### Option B: Bring Your Own MCP Server (or Cloudflare MCP) *INTO* Autonome OS
-
-Use this when you already built an MCP server (for example on Cloudflare Workers using the Agents SDK, or a public/internal Streamable HTTP MCP server) and want Autonome OS's **UI**, **Workspace Shell**, and **AI Studio Agent** to use its tools.
-
-1. Open your Studio URL and click **MCP & Shell** in the left rail.
-2. Click **+ Connect MCP Server** and fill in:
-   - **Server Name:** A short identifier, e.g. `cloudflare-docs` or `my-custom-mcp`.
-   - **Streamable HTTP URL:** Any Streamable HTTP or SSE MCP endpoint:
-     - **Cloudflare Docs MCP (public, no auth required):** `https://docs.mcp.cloudflare.com/mcp`
-     - **Your own Cloudflare Worker MCP server:** `https://<your-mcp-worker>.<subdomain>.workers.dev/mcp`
-     - **Self-test loop (connect Autonome OS to itself):** `https://<your-worker>.workers.dev/mcp`
-   - **Auth Header & Bearer Token:** Leave blank for open MCPs, or set `Authorization` + your Bearer token / API key.
-3. Click **Connect & Discover**. Autonome OS runs `initialize` + `tools/list` (supporting both JSON and `text/event-stream` responses) and lists every discovered tool as a clickable pill.
-
-**Using your connected MCP tools:**
-- **In UI:** Click any `▶ tool_name` pill to test it interactively with JSON arguments.
-- **In Workspace Shell (`Ctrl+\``):** Run `mcp list`, `mcp discover <name>`, or `mcp call <name> <toolName> {"arg":"value"}`.
-- **In AI Studio Chat:** Ask normally (e.g., *"Use the cloudflare-docs MCP tool to look up Durable Objects pricing and add a summary record to Projects"*). All discovered MCP servers and tool descriptions are injected automatically into the agent prompt.
+1. Open **MCP & Shell → BYO MCP Servers → + Connect MCP Server**.
+2. Paste any Streamable HTTP / SSE MCP URL:
+   - **Cloudflare Docs MCP (public):** `https://docs.mcp.cloudflare.com/mcp`
+   - **Your own Cloudflare Worker MCP server:** `https://<your-mcp-worker>.workers.dev/mcp`
+   - **Self-test loop:** `https://<your-worker>.workers.dev/mcp`
+3. Click **Connect & Discover** — discovered tools appear in UI pills, Workspace Shell (`mcp call <name> <tool>`), and AI Studio chat.
 
 ---
 
-## Connecting Your Own Local Shell Bridge (Power Users & Tutorials)
+## Connecting Your Own Local Shell Bridge
 
-Run OS commands on your laptop, devcontainer, or VPS straight from the Studio browser terminal or AI Studio:
-
-1. In Terminal 1, start the included zero-dependency companion server:
-   ```bash
-   node examples/local-shell-bridge/server.mjs
-   ```
-   It prints a one-time **Bearer Token** (optionally set `BRIDGE_TOKEN=my-secret` and `BRIDGE_ALLOWLIST=git,ls,npm,pnpm,node`).
-
-2. In Terminal 2, expose your local port securely with a Cloudflare Quick Tunnel:
-   ```bash
-   cloudflared tunnel --url http://localhost:8788
-   ```
-
-3. In your Studio UI, open **MCP & Shell → BYO Shell Bridges → + Connect Shell Bridge**, enter the `trycloudflare.com` URL and Bearer Token, and click **Save & Test**.
-
-4. Press **`Ctrl+\``** (or click **`>_ Shell`**) and run commands such as `shell ls -la` or `shell git status`.
+1. Start the companion bridge in Terminal 1: `node examples/local-shell-bridge/server.mjs`
+2. Expose with Quick Tunnel in Terminal 2: `cloudflared tunnel --url http://localhost:8788`
+3. Register the tunnel URL + printed Bearer Token under **MCP & Shell → BYO Shell Bridges**.
+4. Open **`>_ Shell`** (`Ctrl+\``) and run `shell git status` or `shell ls -la`.
 
 ---
 
-## Local Development (Optional CLI Path)
-
-> **Prerequisites:** Node.js `>=22` and `pnpm` (`>=10`).
+## Local CLI Development
 
 ```bash
 git clone https://github.com/Alister-autonome/autonome-os-starter.git
@@ -193,15 +134,6 @@ pnpm run test
 pnpm run dev
 ```
 
-Open **`http://localhost:8787`** — everything works locally with zero extra config.
-
-To deploy from your own CLI instead of the browser button:
-
-```bash
-pnpm wrangler login
-pnpm run deploy
-```
-
 ---
 
 ## Project Structure
@@ -209,15 +141,17 @@ pnpm run deploy
 | File | Purpose |
 | :--- | :--- |
 | `src/index.ts` | Worker entrypoint exporting `WorkspaceStore` Durable Object and `default.fetch` |
-| `src/handler.ts` | HTTP router (`/`, `/mcp`, `/sites/:slug`, `/api/*`) |
-| `src/store.ts` | `WorkspaceStore` SQLite Durable Object & `/internal/*` API |
-| `src/memory-store.ts` | Fast in-memory store mirror used by Vitest end-to-end tests |
+| `src/handler.ts` | HTTP router (`/`, `/api/health`, `/api/auth/*`, `/mcp`, `/sites/:slug`, `/api/*`) |
+| `src/auth.ts` & `src/auth-store-ops.ts` | **BetterAuth** configuration & SQLite `WorkspaceStore` adapter |
+| `src/essentials.ts` | Security headers, `X-Request-Id`, structured logging & edge rate limiter |
+| `src/design-system/spectrum.ts` | **Adobe Spectrum 2** Light/Dark CSS tokens & `.s2-*` component primitives |
+| `src/store.ts` & `src/memory-store.ts` | SQLite Durable Object store & mirrored in-memory Vitest store |
 | `src/mcp.ts` | Built-in Streamable HTTP `/mcp` server + BYO Remote MCP client |
 | `src/shell.ts` | Built-in Workspace CLI + BYO Shell Bridge HTTP forwarder |
-| `src/agent.ts` | Workers AI + BYO OpenAI/Anthropic agent & workflow runner |
-| `src/templates.ts` | 6 starter HTML templates, WCAG contrast & XSS sanitization |
-| `src/ui.ts` | Single-file Light/Dark Studio UI, Shell drawer & `⌘K` palette |
-| `examples/local-shell-bridge/server.mjs` | Zero-dependency Node.js companion shell bridge |
+| `src/agent.ts` & `src/templates.ts` | Workers AI / BYO LLM agent, workflows & 6 starter HTML templates |
+| `src/ui.ts` | Adobe Spectrum 2 Light/Dark Studio UI, BetterAuth dialogs, Shell & `⌘K` palette |
+| `AGENTS.md` & `CLAUDE.md` | Rules & verification playbook for GitHub and IDE AI coding agents |
+| `.github/` | Copilot instructions, Agent Feature Request Issue form & CI workflow |
 
 ---
 

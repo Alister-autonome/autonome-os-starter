@@ -1,3 +1,4 @@
+import { matchesWhere, sortAuthRows, type AuthOpPayload } from "./auth-store-ops.js";
 import {
   DEFAULT_COLLECTION_SEED,
   DEFAULT_RECORD_SEED,
@@ -49,6 +50,7 @@ export function createMemoryStoreFetcher(): StoreFetcher {
   const mcpServers = new Map<string, McpServerWithSecret>();
   const shellBridges = new Map<string, ShellBridgeWithSecret>();
   const shellHistory: ShellHistoryEntry[] = [];
+  const authRecords = new Map<string, Map<string, Record<string, unknown>>>();
 
   const ensureSiteDefaults = (slug: string, brandName?: string) => {
     const now = new Date().toISOString();
@@ -541,6 +543,54 @@ export function createMemoryStoreFetcher(): StoreFetcher {
       if (path === "/internal/shell/history" && method === "DELETE") {
         shellHistory.length = 0;
         return Response.json({ cleared: true });
+      }
+
+      if (path === "/internal/auth/op" && method === "POST") {
+        const payload = await readBody<AuthOpPayload>();
+        const model = String(payload.model || "user");
+        let bucket = authRecords.get(model);
+        if (!bucket) {
+          bucket = new Map();
+          authRecords.set(model, bucket);
+        }
+
+        if (payload.op === "create") {
+          const rec = { ...(payload.data ?? {}) };
+          const id = String(rec.id || makeId("auth"));
+          rec.id = id;
+          bucket.set(id, rec);
+          return Response.json({ result: rec });
+        }
+
+        const matched = [...bucket.values()].filter((r) => matchesWhere(r, payload.where));
+        if (payload.op === "findOne") return Response.json({ result: matched[0] ?? null });
+        if (payload.op === "findMany") {
+          const sorted = sortAuthRows(matched, payload.sortBy);
+          const start = Number(payload.offset ?? 0);
+          const end = payload.limit ? start + Number(payload.limit) : undefined;
+          return Response.json({ result: sorted.slice(start, end) });
+        }
+        if (payload.op === "count") return Response.json({ result: matched.length });
+        if (payload.op === "update" || payload.op === "updateMany") {
+          const targets = payload.op === "update" ? matched.slice(0, 1) : matched;
+          let updated: Record<string, unknown> | null = null;
+          for (const row of targets) {
+            const next = { ...row, ...(payload.update ?? {}) };
+            bucket.set(String(next.id || row.id), next);
+            updated = next;
+          }
+          return Response.json({ result: payload.op === "update" ? updated : targets.length });
+        }
+        if (payload.op === "delete" || payload.op === "deleteMany") {
+          const targets = payload.op === "delete" ? matched.slice(0, 1) : matched;
+          for (const row of targets) {
+            if (row.id) bucket.delete(String(row.id));
+          }
+          return Response.json({
+            result: payload.op === "delete" ? (targets[0] ?? null) : targets.length,
+          });
+        }
+        return Response.json({ error: `Unsupported auth op: ${payload.op}` }, { status: 400 });
       }
 
       return Response.json({ error: "Not found" }, { status: 404 });
