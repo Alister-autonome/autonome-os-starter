@@ -99,8 +99,9 @@ html[data-theme="dark"] .fb { --fb-violet: #a78bfa; }
 .fb-result td, .fb-result th { padding: 6px 9px !important; font-size: 12px; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fb-result th { text-transform: none !important; letter-spacing: 0 !important; }
 .fb-result pre { max-height: 260px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.fb-go { text-align: left; cursor: pointer; padding: 16px; gap: 6px; font: inherit; color: inherit; }
-.fb-go:hover { border-color: var(--s2-accent); }
+.fb .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.fb-go { width: 100%; text-align: left; cursor: pointer; padding: 16px 18px; gap: 6px; font: inherit; color: inherit; align-items: flex-start; transition: border-color .15s, box-shadow .15s; }
+.fb-go:hover { border-color: var(--s2-brand); box-shadow: var(--s2-shadow-md); }
 .fb-chart { border: 1px solid var(--s2-border); border-radius: 12px; padding: 12px; background: var(--s2-layer); display: flex; flex-direction: column; gap: 8px; }
 .fb-chart-title { font-size: 13px; font-weight: 700; color: var(--s2-ink); }
 .fb-chart svg { width: 100%; height: auto; display: block; }
