@@ -1,0 +1,30 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 31
+    },
+    {
+      "kind": "email",
+      "sender": "owner",
+      "to": [
+        "ann@ourco.example"
+      ],
+      "subject": "no-own-mailbox check",
+      "html_chars": 34,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": false
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "The plan's owner hasn't connected their own work email yet, so this email has nothing to send from. They can connect it under Connected apps, or the step can send from the company instead.",
+      "failed_step": "mail",
+      "failed_step_name": "Email the summary"
+    }
+  ],
+  "refused_with": "StepError: The plan's owner hasn't connected their own work email yet, so this email has nothing to send from. They can connect it under Connected apps, or the step can send from the company instead."
+}

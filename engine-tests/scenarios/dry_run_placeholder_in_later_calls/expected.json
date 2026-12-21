@@ -1,0 +1,64 @@
+{
+  "engine_version": "2026.10.05.1",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "update_path": "/gmail/v1/users/me/drafts/(filled in when this runs for real)",
+    "update_body": {
+      "message": {
+        "raw": {
+          "$mime": {
+            "to": "(filled in when this runs for real)",
+            "subject": "Project updates",
+            "text": "Everything is on track."
+          }
+        }
+      }
+    },
+    "update_simulated": true,
+    "read_note": "Not read in this test: it needs a value from a step a test doesn't send. A real run reads it.",
+    "read_path": "/gmail/v1/users/me/drafts/(filled in when this runs for real)",
+    "thread_note": "Not read in this test: it needs a value from a step a test doesn't send. A real run reads it.",
+    "page_note": "Not read in this test: it needs a value from a step a test doesn't send. A real run reads it.",
+    "notify_to": "(filled in when this runs for real)",
+    "notify_reply_to": "(filled in when this runs for real)",
+    "kept": {
+      "items": [],
+      "count": 0,
+      "note": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them."
+    },
+    "sorted_note": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them.",
+    "each_label": {
+      "items": [],
+      "count": 0,
+      "failed": [],
+      "succeeded": 0,
+      "note": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them."
+    },
+    "first_label": "First: (filled in when this runs for real)",
+    "only_if_known": "skipped",
+    "only_if_known_assumed": [
+      "steps.read_draft.output.body.id"
+    ],
+    "fallback_simulated": true,
+    "fallback_message_id": "(filled in when this runs for real)",
+    "read_assumed": [
+      "steps.create_draft.output.body.id"
+    ],
+    "notify_assumed": [
+      "steps.read_draft.output.body.message.to",
+      "steps.read_draft.output.body.message.from",
+      "steps.create_draft.output.body.id"
+    ],
+    "typo": "(filled in when this runs for real)"
+  },
+  "outputs_assumed": [
+    "steps.post_note_fallback.output.message_id",
+    "steps.create_draft.output.body.idd"
+  ]
+}

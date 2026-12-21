@@ -1,0 +1,48 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "BOARD",
+      "method": "listCards",
+      "args": [
+        {
+          "column": "incoming"
+        }
+      ]
+    },
+    {
+      "kind": "email",
+      "sender": "company",
+      "to": [
+        "ann@ourco.example"
+      ],
+      "subject": "Hello",
+      "html_chars": 16,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": false
+    },
+    {
+      "kind": "email",
+      "sender": "company",
+      "to": [
+        "cleo@elsewhere.example"
+      ],
+      "subject": "Hello",
+      "html_chars": 17,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": false
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 2: This email goes to people outside the company, so it waits for an approval, and a step inside a loop can't wait. Send one email after the loop instead, or send it only to people in the company.",
+      "failed_step": "each",
+      "failed_step_name": "Email each person"
+    }
+  ],
+  "refused_with": "StepError: item 2: This email goes to people outside the company, so it waits for an approval, and a step inside a loop can't wait. Send one email after the loop instead, or send it only to people in the company."
+}

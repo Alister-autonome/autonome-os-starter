@@ -1,0 +1,55 @@
+{
+  "_why": "Every place \"repeat\" can't go, refused by the ENGINE when a plan reaches it anyway (the validator refuses the same at save, with the same words). Each run takes one path: a loop's carried step with repeat, a route rule's step with repeat, an approval with repeat (skipping it would let the rest run unapproved), a loop step itself with repeat, a fallback step with repeat (refused when its owner fails and it would run), and a step whose id another step in the plan also uses (the two would share one hold). Nothing is claimed or sent in any of them.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "expect_refusal": true,
+  "runs": [
+    { "inputs": { "case": "loop" } },
+    { "inputs": { "case": "rules" } },
+    { "inputs": { "case": "approval" } },
+    { "inputs": { "case": "container" } },
+    { "inputs": { "case": "fallback" } },
+    { "inputs": { "case": "shared" } }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_repeat_refusals",
+    "name": "Where repeat can't go",
+    "version": "1.0.0",
+    "inputs": { "required": ["case"] },
+    "steps": [
+      {
+        "id": "which",
+        "name": "Which case",
+        "type": "branch",
+        "config": {
+          "branches": [
+            { "label": "loop", "condition": { "field": "inputs.case", "operator": "eq", "value": "loop" }, "steps": [
+              { "id": "each_site", "name": "Each site", "type": "for_each", "config": { "input": ["Bulla"], "step": { "id": "tell_site", "type": "send_message", "condition": { "field": "loop.item", "operator": "exists" }, "repeat": "until_clear", "config": { "text": "Rain at {{ loop.item }}" } } } }
+            ] },
+            { "label": "rules", "condition": { "field": "inputs.case", "operator": "eq", "value": "rules" }, "steps": [
+              { "id": "by_site", "name": "By site", "type": "route", "config": { "input": [{ "site": "Bulla" }], "rules": [ { "label": "All", "when": { "operator": "always" }, "step": { "id": "tell_rule", "type": "send_message", "condition": { "field": "loop.item.site", "operator": "exists" }, "repeat": "once_a_day", "config": { "text": "Rain at {{ loop.item.site }}" } } } ] } }
+            ] },
+            { "label": "approval", "condition": { "field": "inputs.case", "operator": "eq", "value": "approval" }, "steps": [
+              { "id": "ask_first", "name": "Ask first", "type": "await_approval", "condition": { "field": "inputs.case", "operator": "exists" }, "repeat": "until_clear", "config": { "prompt": "Send the alert?" } },
+              { "id": "after_ask", "name": "Then tell them", "type": "send_message", "config": { "text": "Approved alert" } }
+            ] },
+            { "label": "container", "condition": { "field": "inputs.case", "operator": "eq", "value": "container" }, "steps": [
+              { "id": "each_again", "name": "Each site again", "type": "for_each", "condition": { "field": "inputs.case", "operator": "exists" }, "repeat": "until_clear", "config": { "input": ["Bulla"], "step": { "id": "tell_again", "type": "send_message", "config": { "text": "Rain at {{ loop.item }}" } } } }
+            ] },
+            { "label": "fallback", "condition": { "field": "inputs.case", "operator": "eq", "value": "fallback" }, "steps": [
+              { "id": "post_slack", "name": "Post in Slack", "type": "nango_proxy", "on_failure": "fallback", "config": { "integration_id": "slack", "connection_id": "conn_slack", "method": "POST", "path": "/chat.postMessage", "body": { "text": "Rain" } } },
+              { "id": "post_slack_fallback", "name": "Tell Teams instead", "type": "send_message", "condition": { "field": "inputs.case", "operator": "exists" }, "repeat": "until_clear", "config": { "text": "Rain (Slack is down)" } }
+            ] },
+            { "label": "shared", "condition": { "field": "inputs.case", "operator": "eq", "value": "shared" }, "steps": [
+              { "id": "tell", "name": "Tell the team", "type": "send_message", "condition": { "field": "inputs.case", "operator": "exists" }, "repeat": "until_clear", "config": { "text": "Rain" } }
+            ] }
+          ],
+          "default_steps": [
+            { "id": "tell", "name": "Tell the team otherwise", "type": "send_message", "config": { "text": "No case" } }
+          ]
+        }
+      }
+    ],
+    "outputs": {}
+  }
+}

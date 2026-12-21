@@ -1,0 +1,5 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/calendar/v3/calendars/primary/events" }, "status": 200, "body": { "items": [
+    { "id": "e1", "summary": "Site visit", "created": "2026-09-27T03:00:00Z" }
+  ] } }
+]

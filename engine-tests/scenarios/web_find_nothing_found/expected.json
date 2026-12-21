@@ -1,0 +1,21 @@
+{
+  "engine_version": "2026.10.02.1",
+  "calls": [
+    {
+      "kind": "web_find",
+      "text": "nothing-matches this",
+      "topics": [],
+      "since_days": 7,
+      "limit": 10
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "found": 0,
+    "items": []
+  }
+}

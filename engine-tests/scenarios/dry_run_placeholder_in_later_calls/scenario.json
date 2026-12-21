@@ -1,0 +1,108 @@
+{
+  "_why": "The commonest shape after 'create something': use its id in the next call. A test holds the create back, so its id is the placeholder -- and every later call that needed it failed its own checks on the placeholder's spaces, or went out with it. Pins, in a TEST: a later WRITE whose path and $mime 'to' carry the placeholder is checked with a safe stand-in and simulated, what it would have sent keeping the real text; a later READ that needs it, in its path or in its query, is not made at all (no call goes out) and says why; a page whose address needs it is not read; an email whose 'to' and reply-to are the placeholder is checked as a stand-in and shows the placeholder; a filter, a sort and a loop set to skip failing records, over a list read from the held-back write, go through nothing with the note, and a reference past the loop reads the placeholder; a condition other than 'exists' compares the placeholder as the text it is; a fallback that is itself a held-back send is recorded as simulated, so a reference past it reads the placeholder; and every reference the placeholder filled is listed on the step that read it and on the outputs -- including a typo ('idd'), which a test can't check and therefore shows. Nothing goes out at all.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_create_then_use",
+    "name": "Create a draft, then use it",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "create_draft",
+        "name": "Create the draft in Gmail",
+        "type": "nango_proxy",
+        "config": { "integration_id": "google-mail", "connection_id": "conn", "method": "POST", "path": "/gmail/v1/users/me/drafts", "body": { "message": { "raw": { "$mime": { "subject": "Project updates", "text": "Everything is on track." } } } } }
+      },
+      {
+        "id": "update_draft",
+        "name": "Address the draft to its thread's sender",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "connection_id": "conn",
+          "method": "PUT",
+          "path": "/gmail/v1/users/me/drafts/{{ steps.create_draft.output.body.id }}",
+          "body": { "message": { "raw": { "$mime": { "to": "{{ steps.create_draft.output.body.message.to }}", "subject": "Project updates", "text": "Everything is on track." } } } }
+        }
+      },
+      {
+        "id": "read_draft",
+        "name": "Read the draft back",
+        "type": "nango_proxy",
+        "config": { "integration_id": "google-mail", "connection_id": "conn", "method": "GET", "path": "/gmail/v1/users/me/drafts/{{ steps.create_draft.output.body.id }}" }
+      },
+      {
+        "id": "find_thread",
+        "name": "Find the draft's thread",
+        "type": "nango_proxy",
+        "config": { "integration_id": "google-mail", "connection_id": "conn", "method": "GET", "path": "/gmail/v1/users/me/messages", "query": { "q": "rfc822msgid:{{ steps.create_draft.output.body.message.id }}" } }
+      },
+      {
+        "id": "open_page",
+        "name": "Open the draft's page",
+        "type": "browser_render",
+        "config": { "url": "https://mail.example.com/drafts/{{ steps.create_draft.output.body.id }}" }
+      },
+      {
+        "id": "notify",
+        "name": "Email whoever the draft is for",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun",
+          "connection_id": "conn_mg",
+          "domain": "mg.example.com",
+          "to": "{{ steps.read_draft.output.body.message.to }}",
+          "reply_to": "{{ steps.read_draft.output.body.message.from }}",
+          "subject": "Your update is drafted",
+          "html": "<p>Draft {{ steps.create_draft.output.body.id }} is ready.</p>"
+        }
+      },
+      { "id": "keep_labels", "name": "Keep the draft's user labels", "type": "filter", "config": { "input": "{{ steps.read_draft.output.body.labelIds }}", "condition": { "operator": "starts_with", "value": "Label_" } } },
+      { "id": "sort_labels", "name": "Sort the labels", "type": "sort", "config": { "input": "{{ steps.read_draft.output.body.labelIds }}", "by": "name" } },
+      {
+        "id": "each_label",
+        "name": "Tell the team each label",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.read_draft.output.body.labelIds }}",
+          "on_item_failure": "skip",
+          "step": { "id": "say_label", "name": "Say one label", "type": "send_message", "config": { "text": "Label: {{ loop.item }}" } }
+        }
+      },
+      { "id": "first_label", "name": "Say the first label", "type": "send_message", "config": { "text": "First: {{ steps.each_label.output.items.0.would_send.text }}" } },
+      {
+        "id": "only_if_known",
+        "name": "Only for the known draft",
+        "type": "send_message",
+        "condition": { "field": "steps.read_draft.output.body.id", "operator": "eq", "value": "r-123" },
+        "config": { "text": "It is the known draft." }
+      },
+      { "id": "post_note", "name": "Post a note to the CRM", "type": "nango_proxy", "on_failure": "fallback", "config": { "integration_id": "hubspot", "method": "POST", "path": "/crm/v3/objects/notes", "body": { "properties": { "hs_note_body": "Drafted" } } } },
+      { "id": "post_note_fallback", "name": "Tell the team the note didn't post", "type": "send_message", "config": { "text": "The CRM note didn't post for draft {{ steps.create_draft.output.body.id }}." } }
+    ],
+    "outputs": {
+      "update_path": "{{ steps.update_draft.output.path }}",
+      "update_body": "{{ steps.update_draft.output.would_send.body }}",
+      "update_simulated": "{{ steps.update_draft.output.simulated }}",
+      "read_note": "{{ steps.read_draft.output.note }}",
+      "read_path": "{{ steps.read_draft.output.path }}",
+      "thread_note": "{{ steps.find_thread.output.note }}",
+      "page_note": "{{ steps.open_page.output.note }}",
+      "notify_to": "{{ steps.notify.output.would_send.to }}",
+      "notify_reply_to": "{{ steps.notify.output.would_send.reply_to }}",
+      "kept": "{{ steps.keep_labels.output }}",
+      "sorted_note": "{{ steps.sort_labels.output.note }}",
+      "each_label": "{{ steps.each_label.output }}",
+      "first_label": "{{ steps.first_label.output.would_send.text }}",
+      "only_if_known": "{{ steps.only_if_known.status }}",
+      "only_if_known_assumed": "{{ steps.only_if_known.assumed }}",
+      "fallback_simulated": "{{ steps.post_note_fallback.simulated }}",
+      "fallback_message_id": "{{ steps.post_note_fallback.output.message_id }}",
+      "read_assumed": "{{ steps.read_draft.assumed }}",
+      "notify_assumed": "{{ steps.notify.assumed }}",
+      "typo": "{{ steps.create_draft.output.body.idd }}"
+    }
+  }
+}

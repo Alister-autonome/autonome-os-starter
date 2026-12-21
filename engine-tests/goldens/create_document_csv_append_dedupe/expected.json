@@ -1,0 +1,73 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "format": "csv",
+      "mode": "append",
+      "target": "1CsvContactsFileAbc",
+      "drive_id": null,
+      "columns": [
+        "name",
+        "email"
+      ],
+      "dedupe_column": "email",
+      "rows": 5
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,name,mimeType,size,version,webViewLink,trashed",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "alt": "media",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,version",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "PATCH",
+      "path": "/proxy/upload/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "uploadType": "media",
+        "fields": "id,name,webViewLink",
+        "supportsAllDrives": "true"
+      },
+      "content_type": "text/csv; charset=UTF-8",
+      "body_text": "﻿Name,Email\r\nAnn Lee,ann@acme.example\r\nBob Chan,bob@birch.example\r\nNo Email,\r\nCat Diaz,cat@cobalt.example\r\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "appended": 3,
+    "skipped": 2,
+    "rows_total": 4,
+    "written": true,
+    "url": "https://drive.google.com/file/d/1CsvContactsFileAbc/view"
+  }
+}

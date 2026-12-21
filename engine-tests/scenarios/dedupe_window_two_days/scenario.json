@@ -1,0 +1,65 @@
+{
+  "_why": "A daily reminder loop with dedupe_window 'day', run three times: Monday morning, Monday afternoon, Tuesday morning (Melbourne time). Before windows a dedupe key meant 'once ever', so a reminder that should repeat daily went out exactly once. Pins: Monday morning sends to both active clients; Monday afternoon's run finds both keys already recorded for that day and sends nothing; Tuesday's key carries Tuesday's date and sends again. The inactive client's step condition is checked BEFORE any key is claimed, so it never appears in a duplicate check at all.",
+  "frozen_now": "2026-09-27T23:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    {
+      "frozen_now": "2026-09-27T23:00:00"
+    },
+    {
+      "frozen_now": "2026-09-28T05:00:00"
+    },
+    {
+      "frozen_now": "2026-09-28T23:00:00"
+    }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_daily_nudge",
+    "name": "Daily timesheet nudge",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "nudge_each",
+        "name": "Nudge each active client",
+        "type": "for_each",
+        "config": {
+          "input": [
+            {
+              "id": "a",
+              "active": true
+            },
+            {
+              "id": "b",
+              "active": false
+            },
+            {
+              "id": "c",
+              "active": true
+            }
+          ],
+          "dedupe_key": "{{ loop.item.id }}",
+          "dedupe_window": "day",
+          "step": {
+            "id": "post_nudge",
+            "type": "send_message",
+            "condition": {
+              "field": "loop.item.active",
+              "operator": "eq",
+              "value": true
+            },
+            "config": {
+              "text": "Timesheet reminder for {{ loop.item.id }}"
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "items": "{{ steps.nudge_each.output.items }}"
+    }
+  }
+}

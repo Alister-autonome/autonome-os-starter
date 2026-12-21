@@ -1,0 +1,71 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T06:10:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "output": null,
+          "settled": false
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "reason": "waiting_until_clear",
+          "output": null
+        }
+      }
+    }
+  ]
+}

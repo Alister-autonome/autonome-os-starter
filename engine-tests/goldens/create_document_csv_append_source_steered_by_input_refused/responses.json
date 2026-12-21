@@ -1,0 +1,14 @@
+[
+  {
+    "_why": "The file a form named.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1SomeoneElsesPrivateCsv"
+    },
+    "status": 200,
+    "body": {
+      "id": "1SomeoneElsesPrivateCsv",
+      "name": "secret.csv"
+    }
+  }
+]

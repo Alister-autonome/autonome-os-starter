@@ -1,0 +1,52 @@
+{
+  "_why": "A test makes no CSV: the step stands in with what it would have saved -- its name, its record count, its columns and its first lines exactly as they would be written (formula cells already made text) -- and the file's link reads as the test placeholder after it.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "inputs": {
+    "rows": [
+      {
+        "name": "=1+1",
+        "value": "+61 400 000 000",
+        "code": "-5",
+        "sum": "@SUM(A1:A9)",
+        "tab": "\tlead",
+        "cr": "\rcarriage",
+        "ok": "plain"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_test",
+    "name": "Save rows as a CSV, tested",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "rows"
+      ]
+    },
+    "steps": [
+      {
+        "id": "save_csv",
+        "name": "Save them as a CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Rows",
+          "format": "csv",
+          "rows": "{{ inputs.rows }}",
+          "columns": [
+            "name",
+            "value",
+            "ok"
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "link": "{{ steps.save_csv.output.url }}",
+      "would": "{{ steps.save_csv.output.would_create }}"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_why": "A Google Docs template (given as its link) is copied and its [[placeholders]] filled from the run's inputs. A replacement's key is the placeholder's name without brackets; the engine passes the link read down to its file id, and the app does the copy and the fill.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {
+    "client": "Acme Pty Ltd",
+    "project": "Warehouse fit-out"
+  },
+  "workflow": {
+    "id": "wf_project_file",
+    "name": "Project file",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "client",
+        "project"
+      ]
+    },
+    "steps": [
+      {
+        "id": "make_file",
+        "name": "Make the project file",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Project file: {{ inputs.client }}",
+          "template": "https://docs.google.com/document/d/1TmPlAtEiDaBcDeFgHiJ/edit",
+          "replacements": {
+            "client_name": "{{ inputs.client }}",
+            "project_name": "{{ inputs.project }}",
+            "{{start_date}}": "{{ today_start_date }}"
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "file": "{{ steps.make_file.output.url }}"
+    }
+  }
+}

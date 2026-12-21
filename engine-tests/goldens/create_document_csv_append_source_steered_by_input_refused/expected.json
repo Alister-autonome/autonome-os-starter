@@ -1,0 +1,23 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1SomeoneElsesPrivateCsv",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "create_document's \"target\" comes from a connected app's read that is itself chosen by the run's inputs, so what a run is sent could choose which file in somebody's Drive or OneDrive is written to. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here.",
+      "failed_step": "add_rows",
+      "failed_step_name": "Add them to the contacts CSV"
+    }
+  ],
+  "refused_with": "StepError: create_document's \"target\" comes from a connected app's read that is itself chosen by the run's inputs, so what a run is sent could choose which file in somebody's Drive or OneDrive is written to. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here."
+}

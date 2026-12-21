@@ -1,0 +1,80 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c1",
+        "record": false
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c2",
+        "record": false
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c3",
+        "record": false
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "made": 3,
+    "first": "(filled in when this runs for real)",
+    "titles": [
+      {
+        "dry_run": true,
+        "app": "google",
+        "title": "Project file: Acme Pty Ltd",
+        "would_create": {
+          "app": "google",
+          "title": "Project file: Acme Pty Ltd",
+          "preview": "",
+          "from_template": "1TmPlAtEiDaBcDeFgHiJ",
+          "replacements": 2
+        }
+      },
+      {
+        "dry_run": true,
+        "app": "google",
+        "title": "Project file: Birch & Co",
+        "would_create": {
+          "app": "google",
+          "title": "Project file: Birch & Co",
+          "preview": "",
+          "from_template": "1TmPlAtEiDaBcDeFgHiJ",
+          "replacements": 2
+        }
+      },
+      {
+        "dry_run": true,
+        "app": "google",
+        "title": "Project file: Cobalt Labs",
+        "would_create": {
+          "app": "google",
+          "title": "Project file: Cobalt Labs",
+          "preview": "",
+          "from_template": "1TmPlAtEiDaBcDeFgHiJ",
+          "replacements": 2
+        }
+      }
+    ]
+  },
+  "outputs_assumed": [
+    "steps.files.output.items.0.url"
+  ]
+}

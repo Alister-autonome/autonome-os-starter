@@ -1,0 +1,54 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.5",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_0001/values/Contacts!A1:append",
+      "query": {
+        "valueInputOption": "RAW"
+      },
+      "headers": {},
+      "json": {
+        "values": [
+          [
+            "Ann Lee",
+            "ann@acme.example"
+          ]
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "message",
+      "text": "Ann Lee came from a partner.",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "appended": 1,
+    "appended_limit": {
+      "used": 1,
+      "of": 3
+    },
+    "routed_limit": {
+      "used": 1,
+      "of": 3
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "_why": "Which file is copied is never a run's input: a webhook or a form could otherwise choose any file in somebody's Drive. The engine refuses a template written as {{ inputs.* }} on the config as written, before anything is filled in or asked of the app (the validator refuses the same at save).",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {
+    "template_id": "1SomeoneElsesPrivateFile"
+  },
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_template_from_input",
+    "name": "Template from a form",
+    "version": "1.0.0",
+    "inputs": {
+      "required": ["template_id"]
+    },
+    "steps": [
+      {
+        "id": "make_file",
+        "name": "Copy the chosen template",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Copy",
+          "template": "{{ inputs.template_id }}"
+        }
+      }
+    ]
+  }
+}

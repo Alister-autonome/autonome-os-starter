@@ -1,0 +1,28 @@
+[
+  {
+    "_why": "A CSV.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "41",
+      "version": "3",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "Ann is already there.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": "﻿Name,Email\r\nAnn Lee,ann@acme.example\r\n"
+  }
+]

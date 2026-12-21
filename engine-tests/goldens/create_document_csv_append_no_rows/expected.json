@@ -1,0 +1,21 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "appended": 0,
+    "skipped": 0,
+    "rows_total": null,
+    "written": false,
+    "url": "",
+    "document_id": "",
+    "note": "There were no rows to add, so the file wasn't touched.",
+    "line": "Added 0 to "
+  }
+}

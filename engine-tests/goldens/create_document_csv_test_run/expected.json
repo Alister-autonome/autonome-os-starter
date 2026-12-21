@@ -1,0 +1,29 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "link": "(filled in when this runs for real)",
+    "would": {
+      "app": "google",
+      "title": "Rows",
+      "format": "csv",
+      "rows": 1,
+      "preview": "name,value,ok\n'=1+1,+61 400 000 000,plain",
+      "columns": [
+        "name",
+        "value",
+        "ok"
+      ]
+    }
+  },
+  "outputs_assumed": [
+    "steps.save_csv.output.url"
+  ]
+}

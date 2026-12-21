@@ -1,0 +1,19 @@
+{
+  "_why": "A form enquiry emailed to the sales inbox with reply_to set to the address the person typed, so pressing Reply answers them rather than the no-reply sender. Pins: one well-formed address goes out as Mailgun's h:Reply-To form field; the address is data from the form, never a list.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": { "name": "Priya", "email": "priya@example.org", "message": "Do you work weekends?" },
+  "workflow": {
+    "id": "wf_reply_to",
+    "name": "Forward the enquiry",
+    "version": "1.0.0",
+    "inputs": { "required": ["name", "email", "message"] },
+    "steps": [
+      {
+        "id": "forward",
+        "name": "Email the enquiry to sales",
+        "type": "send_email",
+        "config": { "integration_id": "mailgun", "connection_id": "conn_mg", "domain": "mg.example.com", "to": "sales@example.com", "reply_to": "{{ inputs.email }}", "subject": "Enquiry from {{ inputs.name }}", "html": "<p>{{ inputs.message }}</p>" }
+      }
+    ]
+  }
+}

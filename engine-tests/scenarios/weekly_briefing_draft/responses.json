@@ -1,0 +1,160 @@
+[
+  {
+    "_why": "The Drive search finds one spreadsheet named Clients.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "sheet_1abc",
+          "name": "Clients",
+          "webViewLink": "https://docs.google.com/spreadsheets/d/sheet_1abc"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "Three rows: a heading row and two clients.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v4/spreadsheets/sheet_1abc/values/A1:Z200"
+    },
+    "status": 200,
+    "body": {
+      "range": "Sheet1!A1:Z200",
+      "values": [
+        [
+          "Client",
+          "Owner",
+          "Status"
+        ],
+        [
+          "Halden Earthworks",
+          "Cameron",
+          "Proposal sent"
+        ],
+        [
+          "Acmefleet",
+          "Sam",
+          "Onboarding"
+        ]
+      ]
+    }
+  },
+  {
+    "_why": "Gmail search returns ids only.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages"
+    },
+    "status": 200,
+    "body": {
+      "messages": [
+        {
+          "id": "m1",
+          "threadId": "t1"
+        },
+        {
+          "id": "m2",
+          "threadId": "t2"
+        }
+      ],
+      "resultSizeEstimate": 2
+    }
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages/m1"
+    },
+    "status": 200,
+    "body": {
+      "id": "m1",
+      "snippet": "Hi Cameron, we've reviewed the proposal and have two questions...",
+      "internalDate": "1758300000000",
+      "payload": {
+        "headers": [
+          {
+            "name": "From",
+            "value": "Ana <ana@halden.example>"
+          },
+          {
+            "name": "Subject",
+            "value": "Re: Proposal"
+          },
+          {
+            "name": "Date",
+            "value": "Fri, 19 Sep 2026 10:00:00 +1000"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages/m2"
+    },
+    "status": 200,
+    "body": {
+      "id": "m2",
+      "snippet": "Your invoice INV-204 is attached.",
+      "internalDate": "1758200000000",
+      "payload": {
+        "headers": [
+          {
+            "name": "From",
+            "value": "accounts@acmefleet.example"
+          },
+          {
+            "name": "Subject",
+            "value": "Invoice INV-204"
+          },
+          {
+            "name": "Date",
+            "value": "Thu, 18 Sep 2026 08:30:00 +1000"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "The second Drive call (changed files) matches the same path; the recorder hands out responses in order.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "f9",
+          "name": "Halden proposal v3",
+          "mimeType": "application/vnd.google-apps.document",
+          "modifiedTime": "2026-09-19T02:11:00.000Z",
+          "webViewLink": "https://docs.google.com/document/d/f9",
+          "lastModifyingUser": {
+            "displayName": "Cameron"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/gmail/v1/users/me/drafts"
+    },
+    "status": 200,
+    "body": {
+      "id": "r-draft-1",
+      "message": {
+        "id": "m-draft-1",
+        "threadId": "t-draft-1"
+      }
+    }
+  }
+]

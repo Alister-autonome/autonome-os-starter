@@ -1,0 +1,49 @@
+{
+  "_why": "An \"until_clear\" step inside a branch's path. When the run takes the other path, the step never sees its own condition -- but the choice of path is part of it, so it counts as cleared and its hold is released; otherwise a hold set on the downpour path would never be released and the next downpour would go unannounced. Run 1 (ALERT): the Downpour path runs, the hold is claimed and the alert sent. Run 2 (ALERT): the same path, the hold is found, skipped. Run 3 (CLEAR): the Otherwise path runs (an all-clear message, every time) and the Downpour path's waiting step is released. Run 4 (ALERT): sends again.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00", "inputs": { "verdict": "ALERT: 32mm", "site_open": true } },
+    { "frozen_now": "2026-10-01T06:10:00", "inputs": { "verdict": "ALERT: 30mm", "site_open": true } },
+    { "frozen_now": "2026-10-01T06:20:00", "inputs": { "verdict": "CLEAR", "site_open": true } },
+    { "frozen_now": "2026-10-01T06:30:00", "inputs": { "verdict": "ALERT: 41mm", "site_open": true } }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_paths",
+    "name": "Bulla rain, two ways",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict", "site_open"] },
+    "steps": [
+      {
+        "id": "which_way",
+        "name": "Downpour or not",
+        "type": "branch",
+        "config": {
+          "branches": [
+            {
+              "label": "Downpour",
+              "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" },
+              "steps": [
+                {
+                  "id": "send_alert",
+                  "name": "Tell the site team",
+                  "type": "send_message",
+                  "condition": { "field": "inputs.site_open", "operator": "eq", "value": true },
+                  "repeat": "until_clear",
+                  "config": { "text": "Downpour alert for Bulla: {{ inputs.verdict }}" }
+                }
+              ]
+            }
+          ],
+          "default_steps": [
+            { "id": "all_clear", "name": "Say it's clear", "type": "send_message", "config": { "text": "Bulla is clear." } }
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "path": "{{ steps.which_way.output.branch_taken }}"
+    }
+  }
+}

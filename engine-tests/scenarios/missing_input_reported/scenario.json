@@ -1,0 +1,15 @@
+{
+  "_why": "A schedule saved before the plan gained a required input. Every firing failed with 'Missing required inputs' as a Windmill job the app never saw. Pins: the failure is reported as a failed run, in words that say what to do, and nothing is called.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_needs_input",
+    "name": "Client summary",
+    "version": "1.0.0",
+    "inputs": { "required": ["client_id"] },
+    "steps": [
+      { "id": "read", "name": "Read the client", "type": "nango_proxy", "config": { "integration_id": "hubspot", "connection_id": "conn_hs", "method": "GET", "path": "/crm/v3/objects/companies/{{ inputs.client_id }}" } }
+    ]
+  }
+}

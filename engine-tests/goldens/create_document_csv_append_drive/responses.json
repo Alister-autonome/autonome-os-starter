@@ -1,0 +1,58 @@
+[
+  {
+    "_why": "The file's facts: a CSV, small, at version 7.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "167",
+      "version": "7",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "The file as it is: BOM, CRLF, a quoted comma and a quoted line break.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": "﻿name,company,email,phone\r\nAnn Lee,\"Acme, Pty Ltd\",ann@acme.example,+61 400 000 001\r\nOld Note,\"line one\r\nline two\",old@x.example,'=1+1\r\nZed,=SUM(A1),zed@z.example,\r\n"
+  },
+  {
+    "_why": "Read again just before writing: still version 7, nobody changed it.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "167",
+      "version": "7",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "Drive took the new text in place (a media upload keeps it a CSV).",
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/upload/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view"
+    }
+  }
+]

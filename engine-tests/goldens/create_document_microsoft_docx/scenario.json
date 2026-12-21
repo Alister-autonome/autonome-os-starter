@@ -1,0 +1,39 @@
+{
+  "_why": "A Word document in OneDrive: the engine asks the app for a .docx from the Markdown, into the /Reports/2026 folder, with a PDF beside it. The app builds the file (docx.ts) and uploads it through the company's own connection.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_board_report",
+    "name": "Board report",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the report",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write the monthly board report in Markdown."
+        }
+      },
+      {
+        "id": "make_doc",
+        "name": "Save the Word document",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "title": "Board report {{ today_start_date }}",
+          "content": "{{ steps.write.output.text }}",
+          "folder": "/Reports/2026",
+          "also_pdf": true
+        }
+      }
+    ],
+    "outputs": {
+      "doc": "{{ steps.make_doc.output.url }}",
+      "pdf": "{{ steps.make_doc.output.pdf_url }}"
+    }
+  }
+}

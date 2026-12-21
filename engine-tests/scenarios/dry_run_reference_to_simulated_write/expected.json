@@ -1,0 +1,51 @@
+{
+  "engine_version": "2026.10.05.1",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "modifiedTime > '2026-09-25T08:00:00Z' and mimeType = 'application/vnd.google-apps.document' and trashed = false",
+        "fields": "files(id,name)"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 146
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "draft_id": "(filled in when this runs for real)",
+    "draft_status": 200,
+    "team_message": "This week's update is drafted (draft (filled in when this runs for real)).",
+    "labels_noted": 0,
+    "labels_note": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them.",
+    "tracker_body": {
+      "draft": "(filled in when this runs for real)"
+    },
+    "tracker_receipt": "(filled in when this runs for real)",
+    "first_copy_id": "(filled in when this runs for real)",
+    "first_copy_path": "/drive/v3/files/doc1/copy",
+    "labels_sorted": {
+      "items": [],
+      "count": 0,
+      "matched": {},
+      "unmatched": 0,
+      "note": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them."
+    }
+  },
+  "outputs_assumed": [
+    "steps.create_draft.output.body.id",
+    "steps.record_it.output.body.receipt",
+    "steps.copy_each.output.items.0.body.id"
+  ]
+}

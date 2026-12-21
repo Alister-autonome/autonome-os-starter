@@ -1,0 +1,50 @@
+{
+  "_why": "A test of an append reads and writes nothing (no call to the app at all): it shows how many rows it would add, the columns and the first lines exactly as they would be written (the new formula cell guarded), and which column it would skip repeats by. A later reference to the file's link reads as the test placeholder.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Cat Diaz",
+        "company": "=HYPERLINK(\"https://evil.example\")",
+        "email": "cat@cobalt.example"
+      },
+      {
+        "name": "Dee Ng",
+        "company": "Delta Labs",
+        "email": "dee@delta.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_test",
+    "name": "Keep one contacts CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}",
+          "dedupe_column": "email"
+        }
+      }
+    ],
+    "outputs": {
+      "would": "{{ steps.add_rows.output.would_append }}",
+      "url": "{{ steps.add_rows.output.url }}"
+    }
+  }
+}

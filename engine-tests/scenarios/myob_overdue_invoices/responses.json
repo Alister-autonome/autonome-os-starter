@@ -1,0 +1,22 @@
+[
+  {
+    "_why": "A real MYOB invoice list, trimmed to the fields the blueprint touches. Three customers at three different levels of lateness, so all three routing rules fire.",
+    "match": { "method": "GET", "path": "/proxy/Sale/Invoice" },
+    "status": 200,
+    "body": {
+      "Items": [
+        { "UID": "inv-1", "Customer": { "UID": "c-1", "Name": "Northbridge Plant Hire" }, "Terms": { "DueDate": "2026-06-20T00:00:00" }, "BalanceDueAmount": 4820.5 },
+        { "UID": "inv-2", "Customer": { "UID": "c-1", "Name": "Northbridge Plant Hire" }, "Terms": { "DueDate": "2026-07-15T00:00:00" }, "BalanceDueAmount": 1200.0 },
+        { "UID": "inv-3", "Customer": { "UID": "c-2", "Name": "Ridgeway Civil" }, "Terms": { "DueDate": "2026-08-01T00:00:00" }, "BalanceDueAmount": 9640.0 },
+        { "UID": "inv-4", "Customer": { "UID": "c-3", "Name": "Halden Earthworks" }, "Terms": { "DueDate": "2026-09-01T00:00:00" }, "BalanceDueAmount": 310.75 }
+      ]
+    }
+  },
+  {
+    "_why": "Mailgun accepts each send. Repeatable, because one goes out per customer.",
+    "match": { "method": "POST", "path": "/proxy/v3/mg.workshop.example/messages" },
+    "repeatable": true,
+    "status": 200,
+    "body": { "id": "<queued@mg.workshop.example>", "message": "Queued. Thank you." }
+  }
+]

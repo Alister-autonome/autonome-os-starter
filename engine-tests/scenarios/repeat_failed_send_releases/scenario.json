@@ -1,0 +1,56 @@
+{
+  "_why": "An \"until_clear\" alert whose post FAILS, with no fallback. The hold is claimed before the step runs and released when it fails, exactly like a loop's failed item, so a send that didn't happen is not held forever. Run 1: the post to Slack answers 500 (carry on without it) and the hold this run claimed is released. Run 2: the condition still holds, the claim finds nothing held, the post works and the hold is set. Run 3: still holding, so it is skipped as waiting_until_clear and nothing is posted.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    {
+      "frozen_now": "2026-10-01T06:00:00"
+    },
+    {
+      "frozen_now": "2026-10-01T06:10:00"
+    },
+    {
+      "frozen_now": "2026-10-01T06:20:00"
+    }
+  ],
+  "inputs": {
+    "verdict": "ALERT: 32mm expected in the next hour"
+  },
+  "workflow": {
+    "id": "wf_bulla_slack",
+    "name": "Bulla downpour alert in Slack",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "verdict"
+      ]
+    },
+    "steps": [
+      {
+        "id": "post_alert",
+        "name": "Post the downpour alert in #site-ops",
+        "type": "nango_proxy",
+        "condition": {
+          "field": "inputs.verdict",
+          "operator": "starts_with",
+          "value": "ALERT"
+        },
+        "repeat": "until_clear",
+        "on_failure": "continue",
+        "config": {
+          "integration_id": "slack",
+          "connection_id": "conn_slack",
+          "method": "POST",
+          "path": "/chat.postMessage",
+          "body": {
+            "channel": "site-ops",
+            "text": "Downpour alert for Bulla: {{ inputs.verdict }}"
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "alert": "{{ steps.post_alert }}"
+    }
+  }
+}

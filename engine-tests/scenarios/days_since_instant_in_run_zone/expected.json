@@ -1,0 +1,39 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "ages": [
+      {
+        "what": "instant, 1am on the 28th in Melbourne",
+        "when": "2026-09-27T15:00:00Z",
+        "days_since": 0
+      },
+      {
+        "what": "instant, 1pm on the 27th in Melbourne",
+        "when": "2026-09-27T03:00:00Z",
+        "days_since": 1
+      },
+      {
+        "what": "plain date as midnight UTC",
+        "when": "2026-09-27T00:00:00.000Z",
+        "days_since": 1
+      },
+      {
+        "what": "no zone, as written",
+        "when": "2026-09-27T23:30:00",
+        "days_since": 1
+      },
+      {
+        "what": "offset instant, 12:30am on the 28th in Melbourne",
+        "when": "2026-09-28T00:30:00+10:00",
+        "days_since": 0
+      }
+    ]
+  }
+}

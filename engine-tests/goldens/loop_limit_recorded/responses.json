@@ -1,0 +1,28 @@
+[
+  {
+    "_why": "Three new contacts.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "results": [
+        { "name": "Ann Lee", "email": "ann@acme.example", "source": "partner" },
+        { "name": "Bob Chan", "email": "bob@birch.example", "source": "web" },
+        { "name": "Cat Diaz", "email": "cat@cobalt.example", "source": "partner" }
+      ]
+    }
+  },
+  {
+    "_why": "The one row the limited loop adds.",
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_0001/values/Contacts!A1:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": { "updatedRows": 1 }
+    }
+  }
+]

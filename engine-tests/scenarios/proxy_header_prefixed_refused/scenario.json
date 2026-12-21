@@ -1,0 +1,21 @@
+{
+  "_why": "Nango forwards a header named Nango-Proxy-<x> to the provider as <x>, so a step that writes \"Nango-Proxy-Authorization\" by hand would replace the credential Nango attached. The engine adds the prefix itself and refuses one written in a plan, before any request is built.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_proxy_header",
+    "name": "A hand-prefixed proxy header is refused",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "fetch",
+        "name": "Read the invoices",
+        "type": "nango_proxy",
+        "config": { "integration_id": "myob", "connection_id": "conn_abc", "method": "GET", "path": "/Sale/Invoice", "headers": { "Nango-Proxy-Authorization": "Bearer someone-elses-token" } }
+      }
+    ]
+  }
+}

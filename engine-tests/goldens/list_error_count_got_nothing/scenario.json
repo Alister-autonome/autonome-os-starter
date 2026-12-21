@@ -1,0 +1,27 @@
+{
+  "_why": "A count over a field the step it reads didn't fill (null). It used to fail \"count: config.input must resolve to a list, or a dict of lists (e.g. group_by's output.groups)\", shown to a person with \"StepError: \" in front. Now: which step, which reference, \"got nothing\", and what to check next.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_list_error_nothing",
+    "name": "Count the contacts",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_contacts",
+        "name": "List the new contacts",
+        "type": "nango_proxy",
+        "config": { "integration_id": "hubspot", "connection_id": "conn_hubspot", "method": "GET", "path": "/crm/v3/objects/contacts" }
+      },
+      {
+        "id": "how_many",
+        "name": "Count the contacts",
+        "type": "count",
+        "config": { "input": "{{ steps.list_contacts.output.body.results }}" }
+      }
+    ]
+  }
+}

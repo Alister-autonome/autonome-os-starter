@@ -1,0 +1,66 @@
+{
+  "_why": "'Find the most interesting developer site today and email me the pick', as a test run: web_find asks the app's own web index (no model, no fetch) with the words from the run's inputs, two topics, one day back and five items; llm_generate judges the items; the email is shown, not sent. Pins: the words, topics, days and limit reach the app's /web-find callback exactly; the step's output is items/count/query with each item naming its source; a dry run still finds (a find is read-only and public).",
+  "frozen_now": "2026-10-02T07:00:00",
+  "dry_run": true,
+  "inputs": {
+    "what": "the most interesting developer site",
+    "email": "ops@example.com"
+  },
+  "workflow": {
+    "id": "wf_best_of_the_day",
+    "name": "The most interesting developer site today",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "what",
+        "email"
+      ]
+    },
+    "steps": [
+      {
+        "id": "find",
+        "name": "Find today's developer sites",
+        "type": "web_find",
+        "config": {
+          "text": "{{ inputs.what }}",
+          "topics": [
+            "developer",
+            "open_source"
+          ],
+          "since_days": 1,
+          "limit": 5
+        }
+      },
+      {
+        "id": "pick",
+        "name": "Pick the most interesting",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "From these items, pick the single most interesting and say why in two sentences, naming its source: {{ steps.find.output.items }}"
+        }
+      },
+      {
+        "id": "email_pick",
+        "name": "Email the pick",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "{{ inputs.email }}",
+          "subject": "Today's most interesting developer site",
+          "html": "<p>{{ steps.pick.output.text }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "found": "{{ steps.find.output.count }}",
+      "first_title": "{{ steps.find.output.items.0.title }}",
+      "first_source": "{{ steps.find.output.items.0.source }}",
+      "first_url": "{{ steps.find.output.items.0.url }}",
+      "asked": "{{ steps.find.output.query }}",
+      "pick": "{{ steps.pick.output.text }}",
+      "would_send_to": "{{ steps.email_pick.output.would_send.to }}"
+    }
+  }
+}

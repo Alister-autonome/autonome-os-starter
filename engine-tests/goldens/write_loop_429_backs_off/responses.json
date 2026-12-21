@@ -1,0 +1,69 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 429,
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com'.",
+        "status": "RESOURCE_EXHAUSTED"
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 429,
+    "headers": {
+      "Retry-After": "45"
+    },
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com'.",
+        "status": "RESOURCE_EXHAUSTED"
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  }
+]

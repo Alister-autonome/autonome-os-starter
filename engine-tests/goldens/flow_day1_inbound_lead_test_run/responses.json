@@ -1,0 +1,64 @@
+[
+  {
+    "_why": "One match on the register.",
+    "match": {
+      "method": "SEARCHBYNAME",
+      "path": "/app/ABR/searchByName"
+    },
+    "body": {
+      "result": [
+        {
+          "abn": "33102417032",
+          "name": "HARBOUR CAFE PTY LTD",
+          "state": "VIC"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "The ABN's details.",
+    "match": {
+      "method": "LOOKUPBYABN",
+      "path": "/app/ABR/lookupByAbn"
+    },
+    "body": {
+      "result": {
+        "abn": "33102417032",
+        "entityName": "HARBOUR CAFE PTY LTD",
+        "status": "Active",
+        "gstRegistered": true
+      }
+    }
+  },
+  {
+    "_why": "The HubSpot contact.",
+    "match": {
+      "method": "READ",
+      "path": "/app/HUBSPOT/read"
+    },
+    "body": {
+      "result": {
+        "id": "1201",
+        "properties": {
+          "firstname": "Pat",
+          "lastname": "Nguyen",
+          "jobtitle": "Owner",
+          "company": "Harbour Cafe"
+        }
+      }
+    }
+  },
+  {
+    "_why": "The public website.",
+    "match": {
+      "method": "BROWSE",
+      "path": "/app/BROWSER/browse"
+    },
+    "body": {
+      "result": {
+        "title": "Harbour Cafe",
+        "text": "Breakfast and lunch on the waterfront in Williamstown. Catering for events."
+      }
+    }
+  }
+]

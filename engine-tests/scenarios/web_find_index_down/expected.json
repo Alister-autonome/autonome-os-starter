@@ -1,0 +1,22 @@
+{
+  "engine_version": "2026.10.02.1",
+  "calls": [
+    {
+      "kind": "web_find",
+      "text": "index-down",
+      "topics": [
+        "ai"
+      ],
+      "since_days": 7,
+      "limit": 10
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Autonome's web index couldn't be reached just now, so nothing was found. The next run tries again.",
+      "failed_step": "find",
+      "failed_step_name": "Find AI papers"
+    }
+  ],
+  "refused_with": "StepError: Autonome's web index couldn't be reached just now, so nothing was found. The next run tries again."
+}

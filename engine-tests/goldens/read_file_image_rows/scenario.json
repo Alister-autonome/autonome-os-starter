@@ -1,0 +1,41 @@
+{
+  "_why": "Read a file: one photo of a business card in Google Drive becomes one row with exactly the columns asked for. The engine checks the config and asks the app with the file's id, the columns and the output kind -- never a credential, never a model's name -- and hands on rows, text, the file's name and type, and which model read it.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_card",
+    "name": "Read one business card",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "read_card",
+        "name": "Read the business card",
+        "type": "read_file",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "file": "card_ann_0001",
+          "instructions": "One row per person on the card: their name, company, email and phone.",
+          "columns": [
+            "name",
+            "company",
+            "email",
+            "phone"
+          ],
+          "output": "rows"
+        }
+      }
+    ],
+    "outputs": {
+      "rows": "{{ steps.read_card.output.rows }}",
+      "who": "{{ steps.read_card.output.rows.0.name }}",
+      "found": "{{ steps.read_card.output.found }}",
+      "model": "{{ steps.read_card.output.model }}"
+    }
+  }
+}

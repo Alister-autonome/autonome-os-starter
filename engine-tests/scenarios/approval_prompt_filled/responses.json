@@ -1,0 +1,12 @@
+[
+  {
+    "_why": "Three invoices: two more than 30 days overdue on the frozen date, one not.",
+    "match": { "method": "GET", "path": "/proxy/Sale/Invoice" },
+    "status": 200,
+    "body": { "Items": [
+      { "UID": "i1", "Customer": { "Name": "Smith & Sons" }, "Terms": { "DueDate": "2026-06-01T00:00:00" } },
+      { "UID": "i2", "Customer": { "Name": "Halden Earthworks" }, "Terms": { "DueDate": "2026-07-15T00:00:00" } },
+      { "UID": "i3", "Customer": { "Name": "Acmefleet Pty Ltd" }, "Terms": { "DueDate": "2026-09-01T00:00:00" } }
+    ] }
+  }
+]

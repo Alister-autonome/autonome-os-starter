@@ -1,0 +1,60 @@
+[
+  {
+    "_why": "The file by its path: id, a CSV, its eTag.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/root:/Contacts/contacts.csv"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 70,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},4\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "LF line endings, no BOM.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001/content"
+    },
+    "status": 200,
+    "body": "name,email,phone,source\nAnn Lee,ann@acme.example,+61 400 000 001,expo\n"
+  },
+  {
+    "_why": "The eTag read again just before writing: unchanged.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 70,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},4\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "Saved: the eTag still matched.",
+    "match": {
+      "method": "PUT",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001/content"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  }
+]

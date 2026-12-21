@@ -1,0 +1,165 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-09-27T23:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "a|2026-09-28",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Timesheet reminder for a",
+      "title": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "c|2026-09-28",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Timesheet reminder for c",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-09-28T05:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "a|2026-09-28",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "c|2026-09-28",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 3,
+      "frozen_now": "2026-09-28T23:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "a|2026-09-29",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Timesheet reminder for a",
+      "title": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "nudge_each",
+        "key": "c|2026-09-29",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Timesheet reminder for c",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "items": [
+          {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          {
+            "status": "skipped",
+            "reason": "condition_not_met"
+          },
+          {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          }
+        ]
+      }
+    },
+    {
+      "outputs": {
+        "items": [
+          {
+            "status": "skipped",
+            "reason": "duplicate",
+            "dedupe_key": "a|2026-09-28"
+          },
+          {
+            "status": "skipped",
+            "reason": "condition_not_met"
+          },
+          {
+            "status": "skipped",
+            "reason": "duplicate",
+            "dedupe_key": "c|2026-09-28"
+          }
+        ]
+      }
+    },
+    {
+      "outputs": {
+        "items": [
+          {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          {
+            "status": "skipped",
+            "reason": "condition_not_met"
+          },
+          {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "a",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/a/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "b",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/b/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "b",
+        "release": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "c",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/c/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T07:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "a",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "b",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/b/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "c",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "result": {
+          "items": [
+            {
+              "status": "failed",
+              "item": 1,
+              "error": "500 error calling POST /proxy/api.xro/2.0/Invoices/a/History: {\"message\": \"Xero is having a moment\"}"
+            },
+            {
+              "status": "failed",
+              "item": 2,
+              "error": "500 error calling POST /proxy/api.xro/2.0/Invoices/b/History: {\"message\": \"Xero is having a moment\"}"
+            },
+            {
+              "status": 200,
+              "body": {
+                "ok": true
+              }
+            }
+          ],
+          "count": 3,
+          "failed": [
+            {
+              "item": 1,
+              "error": "500 error calling POST /proxy/api.xro/2.0/Invoices/a/History: {\"message\": \"Xero is having a moment\"}"
+            },
+            {
+              "item": 2,
+              "error": "500 error calling POST /proxy/api.xro/2.0/Invoices/b/History: {\"message\": \"Xero is having a moment\"}"
+            }
+          ],
+          "succeeded": 1
+        }
+      }
+    },
+    {
+      "outputs": {
+        "result": {
+          "items": [
+            {
+              "status": "skipped",
+              "reason": "duplicate",
+              "dedupe_key": "a"
+            },
+            {
+              "status": 200,
+              "body": {
+                "ok": true
+              }
+            },
+            {
+              "status": "skipped",
+              "reason": "duplicate",
+              "dedupe_key": "c"
+            }
+          ],
+          "count": 3,
+          "failed": [],
+          "succeeded": 1
+        }
+      }
+    }
+  ]
+}

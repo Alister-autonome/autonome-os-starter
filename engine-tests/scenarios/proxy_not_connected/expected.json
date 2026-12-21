@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "This company hasn't connected Google Sheets yet, so this step has nothing to read or write through. Connect it under Integrations, then run this again.",
+      "failed_step": "read_rows",
+      "failed_step_name": "Read the rows of the sheet"
+    }
+  ],
+  "refused_with": "StepError: This company hasn't connected Google Sheets yet, so this step has nothing to read or write through. Connect it under Integrations, then run this again."
+}

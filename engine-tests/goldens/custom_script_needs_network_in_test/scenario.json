@@ -1,0 +1,30 @@
+{
+  "_why": "Custom code that reaches the internet isn't run in a test (a test's code has no network at all): the step is a stand-in with a sentence saying why, and no \"result\", so the count over its result reads the test placeholder and goes through nothing with a note -- it no longer fails \"must resolve to a list\" over a stand-in's null.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_custom_needs_network",
+    "name": "Look up the exchange rate",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "rates",
+        "name": "Fetch today's rates",
+        "type": "custom_script",
+        "config": { "worker": "cs_netlookup00001", "args": { "currency": "AUD" } }
+      },
+      {
+        "id": "how_many",
+        "name": "Count the rates",
+        "type": "count",
+        "config": { "input": "{{ steps.rates.output.result }}" }
+      }
+    ],
+    "outputs": {
+      "why": "{{ steps.rates.output.note }}",
+      "counted": "{{ steps.how_many.output.note }}"
+    }
+  }
+}

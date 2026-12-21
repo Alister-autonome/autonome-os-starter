@@ -1,0 +1,28 @@
+{
+  "engine_version": "2026.10.05.1",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 16
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "invoice_total": null,
+    "quote_total": "(a model would answer here)",
+    "line": "Invoice: ",
+    "discount": null,
+    "prices": null,
+    "customer": null
+  },
+  "outputs_warnings": [
+    "{{ steps.invoice_total.output.text }} is empty in the outputs: step \"Work out the invoice total\" didn't run (it may sit on a path this run didn't take).",
+    "{{ steps.maybe.output.text }} is empty in the outputs: step \"Add a discount note\" was skipped in this run.",
+    "{{ steps.flaky.output.body }} is empty in the outputs: step \"Read the price list\" failed in this run.",
+    "{{ inputs.customer }} is empty in the outputs: this run wasn't given an input called \"customer\"."
+  ]
+}

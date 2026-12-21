@@ -1,0 +1,108 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "A step a loop or a rule carries can't use \"repeat\": the loop's own \"dedupe_key\" (Don't repeat for the same record) does that job, one record at a time.",
+      "failed_step": "each_site",
+      "failed_step_name": "Each site"
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "A step a loop or a rule carries can't use \"repeat\": the loop's own \"dedupe_key\" (Don't repeat for the same record) does that job, one record at a time.",
+      "failed_step": "by_site",
+      "failed_step_name": "By site"
+    },
+    {
+      "kind": "run",
+      "number": 3,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "An approval can't be set to ask only once: skipping it would let the steps after it run without anyone approving them. Put \"repeat\" on the step that sends instead.",
+      "failed_step": "ask_first",
+      "failed_step_name": "Ask first"
+    },
+    {
+      "kind": "run",
+      "number": 4,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "\"repeat\" goes on the step that acts, not on a loop, a set of rules or a choice of paths. Put it on the step inside that sends.",
+      "failed_step": "each_again",
+      "failed_step_name": "Each site again"
+    },
+    {
+      "kind": "run",
+      "number": 5,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postMessage",
+      "query": null,
+      "headers": {},
+      "json": {
+        "text": "Rain"
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "A fallback step runs only when \"post_slack\" fails, so \"repeat\" can't apply to it. Put it on \"post_slack\" instead.",
+      "failed_step": "post_slack_fallback",
+      "failed_step_name": "Tell Teams instead"
+    },
+    {
+      "kind": "run",
+      "number": 6,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "\"repeat\" needs a step id of its own: another step in this plan has the same id, and the two would share one memory of what was sent. Rename one of them.",
+      "failed_step": "tell",
+      "failed_step_name": "Tell the team"
+    }
+  ],
+  "runs": [
+    {
+      "refused_with": "StepError: A step a loop or a rule carries can't use \"repeat\": the loop's own \"dedupe_key\" (Don't repeat for the same record) does that job, one record at a time."
+    },
+    {
+      "refused_with": "StepError: A step a loop or a rule carries can't use \"repeat\": the loop's own \"dedupe_key\" (Don't repeat for the same record) does that job, one record at a time."
+    },
+    {
+      "refused_with": "StepError: An approval can't be set to ask only once: skipping it would let the steps after it run without anyone approving them. Put \"repeat\" on the step that sends instead."
+    },
+    {
+      "refused_with": "StepError: \"repeat\" goes on the step that acts, not on a loop, a set of rules or a choice of paths. Put it on the step inside that sends."
+    },
+    {
+      "refused_with": "StepError: A fallback step runs only when \"post_slack\" fails, so \"repeat\" can't apply to it. Put it on \"post_slack\" instead."
+    },
+    {
+      "refused_with": "StepError: \"repeat\" needs a step id of its own: another step in this plan has the same id, and the two would share one memory of what was sent. Rename one of them."
+    }
+  ]
+}

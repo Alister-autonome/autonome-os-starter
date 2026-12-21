@@ -1,0 +1,53 @@
+{
+  "_why": "References that can't be filled in, around loops, in a real run. Pins: a for_each whose list names a step the plan doesn't have fails as that loop step's own error (so its on_failure 'continue' applies) rather than a bare KeyError escaping the run; a route whose list is an input nobody gave fails the same way and runs its fallback; a loop's duplicate key that reads a field the record doesn't have fails that record with a sentence, and a loop set to skip failing records says every record failed; and a step whose name carries a web address is named with that address redacted.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": { "list": [ { "name": "Harbour Cafe" } ] },
+  "workflow": {
+    "id": "wf_loop_inputs",
+    "name": "Loop inputs",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "each_row",
+        "name": "Go through the rows",
+        "type": "for_each",
+        "on_failure": "continue",
+        "config": { "input": "{{ steps.rows.output.items }}", "step": { "id": "say_row", "name": "Say one row", "type": "send_message", "config": { "text": "{{ loop.item }}" } } }
+      },
+      {
+        "id": "sort_rows",
+        "name": "Sort the rows by size",
+        "type": "route",
+        "on_failure": "fallback",
+        "config": {
+          "input": "{{ inputs.rows }}",
+          "rules": [ { "label": "Everything", "when": { "operator": "always" }, "step": { "id": "say_sorted", "name": "Say one sorted row", "type": "send_message", "config": { "text": "{{ loop.item }}" } } } ]
+        }
+      },
+      { "id": "sort_rows_fallback", "name": "Say the rows couldn't be sorted", "type": "send_message", "config": { "text": "The rows couldn't be sorted today." } },
+      {
+        "id": "each_customer",
+        "name": "Tell the team about each customer",
+        "type": "for_each",
+        "on_failure": "continue",
+        "config": {
+          "input": "{{ inputs.list }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "on_item_failure": "skip",
+          "step": { "id": "say_customer", "name": "Say one customer", "type": "send_message", "config": { "text": "{{ loop.item.name }}" } }
+        }
+      },
+      { "id": "hook", "name": "Post to https://hooks.example.com/notify", "type": "send_message", "condition": { "field": "inputs.post", "operator": "eq", "value": "yes" }, "config": { "text": "Posted." } },
+      { "id": "use_hook", "name": "Say what the hook did", "type": "send_message", "on_failure": "continue", "config": { "text": "Hook: {{ steps.hook.output.sent }}" } }
+    ],
+    "outputs": {
+      "each_row": "{{ steps.each_row.error }}",
+      "sort_rows": "{{ steps.sort_rows.error }}",
+      "fallback_sent": "{{ steps.sort_rows_fallback.output.sent }}",
+      "each_customer": "{{ steps.each_customer.error }}",
+      "use_hook": "{{ steps.use_hook.error }}"
+    }
+  }
+}

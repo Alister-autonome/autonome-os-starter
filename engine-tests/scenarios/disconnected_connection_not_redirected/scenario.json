@@ -1,0 +1,25 @@
+{
+  "_why": "A company disconnected one of its two MYOB files. The plan still named the disconnected file, and the app used to swap any id it didn't recognise for the company's newest MYOB connection -- so a POST meant for file A ran into file B. Now the app removes an id that exists nowhere (it only ever swaps an id that belongs to ANOTHER company, and then only onto the company's one connection of a non-personal app) and hands the engine this step with no connection. Pins: nothing reaches the provider, and the run fails naming the app in the catalog's own words ('MYOB', not 'Myob') and the step it stopped at.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_disconnected_file",
+    "name": "Raise the invoice",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "raise_invoice",
+        "name": "Raise the invoice in MYOB",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob_acmefleet",
+          "method": "POST",
+          "path": "/accountright/file-a/Sale/Invoice/Service",
+          "body": { "Customer": { "UID": "c-1" }, "Lines": [] }
+        }
+      }
+    ]
+  }
+}

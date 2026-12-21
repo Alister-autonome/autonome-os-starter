@@ -1,0 +1,14 @@
+{
+  "_why": "The app answers the engine's request for the plan with a 503. That run used to be a failed Windmill job the app never heard of, so a scheduled report simply stopped arriving with no failure recorded anywhere. Pins: the failure is reported as a failed run (with no internal hostname in the words) and then raised as before.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "expect_refusal": true,
+  "definition_response": { "status": 503, "body": { "error": "Service unavailable" } },
+  "workflow": {
+    "id": "wf_unreachable",
+    "name": "Morning report",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": []
+  }
+}

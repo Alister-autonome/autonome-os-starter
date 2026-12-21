@@ -1,0 +1,5 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/api.xro/2.0/Invoices" }, "status": 503, "body": { "message": "Service temporarily unavailable" } },
+  { "match": { "method": "GET", "path": "/proxy/api.xro/2.0/Invoices" }, "status": 200, "body": { "Invoices": [ { "InvoiceID": "i1" } ] } },
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/i1/History" }, "status": 503, "body": { "message": "Service temporarily unavailable" } }
+]

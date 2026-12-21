@@ -1,0 +1,39 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "People 2026-10-05",
+      "folder": null,
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false,
+      "format": "csv",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone",
+        "note"
+      ],
+      "csv": "﻿name,company,email,phone,note\r\nAnn Lee,Acme Pty Ltd,ann@acme.example,,\"Met at the expo, \"\"keen\"\"\"\r\nJosé Núñez,\"Birch, Co & Sons\",jose@birch.example,,\"line one\nline two\"\r\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "url": "https://drive.google.com/file/d/doc_13d133q/view",
+    "rows": 2,
+    "format": "csv"
+  }
+}

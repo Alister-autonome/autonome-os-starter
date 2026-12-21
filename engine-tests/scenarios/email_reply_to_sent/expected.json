@@ -1,0 +1,28 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.example.com/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.example.com",
+        "to": "sales@example.com",
+        "subject": "Enquiry from Priya",
+        "html": "<p>Do you work weekends?</p>",
+        "h:Reply-To": "priya@example.org"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

@@ -1,0 +1,137 @@
+{
+  "_why": "The founder's plan once more: read each new card (a for_each with the file's id as its duplicate key), append every card's rows to the contacts sheet in one call, then move each card to the done folder. Run 1: the three cards are read, the append LANDS (three rows in the sheet), Ann's card is moved, and moving Bob's answers 500, so the run fails. A failed run gives back a read loop's keys only while nothing that writes has completed since the loop started: here the append already used those records, so giving them back would read the cards again and add their rows a second time. The keys stay done -- kept_keys on the report, no give_back call -- and the run's detail points at Run these again. Run 2: the folder still holds Bob's and Cat's cards; both are skipped as already read, the append has nothing to add (its condition skips it), and the two cards are moved. No row is added twice.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "runs": [
+    {
+      "frozen_now": "2026-10-06T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-06T09:15:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_cards_to_sheet",
+    "name": "Business cards to the contacts sheet, then the done folder",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos in the cards folder",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "'folder_cards_0001' in parents and trashed = false"
+          }
+        }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card.",
+              "columns": [
+                "name",
+                "company",
+                "email",
+                "phone"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "rows",
+        "name": "Make every card's contacts into sheet rows",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true,
+          "as_rows": [
+            "name",
+            "company",
+            "phone",
+            "email"
+          ]
+        }
+      },
+      {
+        "id": "add_rows",
+        "name": "Add all the rows to the contacts sheet",
+        "type": "nango_proxy",
+        "condition": {
+          "field": "steps.rows.output.count",
+          "operator": "gt",
+          "value": 0
+        },
+        "retry_policy": {
+          "max_attempts": 4,
+          "only_when_busy": true
+        },
+        "config": {
+          "integration_id": "google-sheet",
+          "connection_id": "conn_sheets",
+          "method": "POST",
+          "path": "/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:D:append",
+          "query": {
+            "valueInputOption": "USER_ENTERED"
+          },
+          "body": {
+            "values": "{{ steps.rows.output.items }}"
+          }
+        }
+      },
+      {
+        "id": "move_done",
+        "name": "Move each card to the done folder",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "step": {
+            "id": "move_card",
+            "name": "Move the card",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "method": "PATCH",
+              "path": "/drive/v3/files/{{ loop.item.id }}",
+              "query": {
+                "addParents": "folder_done_0001",
+                "removeParents": "folder_cards_0001"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "read": "{{ steps.each_card.output.count }}",
+      "rows": "{{ steps.rows.output.count }}",
+      "moved": "{{ steps.move_done.output.count }}"
+    }
+  }
+}

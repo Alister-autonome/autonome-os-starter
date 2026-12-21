@@ -1,0 +1,60 @@
+{
+  "_why": "A loop of reads three at a time (\"parallel\": 3): the first contact answers 404, which stops the loop, while the other two of its group were read alongside it and claimed their keys. Every item of the group counts, even after the one that ended the loop, so the failed run gives back all of this run's claims for the loop (the 404's own key was released when it failed): one give_back naming it, released_keys {each: 2}. Run 2 reads all three again rather than skipping the two that were read but never used.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "runs": [
+    {
+      "frozen_now": "2026-10-06T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-06T09:15:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_par",
+    "name": "par",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "hubspot",
+          "connection_id": "conn_h",
+          "method": "GET",
+          "path": "/crm/v3/objects/contacts"
+        }
+      },
+      {
+        "id": "each",
+        "name": "Read each",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.results }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "parallel": 3,
+          "step": {
+            "id": "get_one",
+            "name": "Get one",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "hubspot",
+              "connection_id": "conn_h",
+              "method": "GET",
+              "path": "/crm/v3/objects/contacts/{{ loop.item.id }}"
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "n": "{{ steps.each.output.count }}"
+    }
+  }
+}

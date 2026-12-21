@@ -1,0 +1,31 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "microsoft",
+      "integration_id": "one-drive",
+      "connection_id": "conn_onedrive",
+      "title": "Untrusted rows",
+      "folder": "/Imports",
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false,
+      "format": "csv",
+      "columns": null,
+      "csv": "﻿name,plus,minus,sum,spaced,wide,tab,cr,phone,landline,code,number,ok\r\n'=1+1,'+cmd|' /C calc'!A0,'-2+3+cmd|' /C calc'!A0,'@SUM(1),' =1+1,'＝1+1,'\tlead,\"'\rcarriage\",+61 412 345 678,(03) 9000 1234,-12,-12,plain\r\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "rows": 1
+  }
+}

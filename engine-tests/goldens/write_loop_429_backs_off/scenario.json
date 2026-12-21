@@ -1,0 +1,67 @@
+{
+  "_why": "A loop of writes to an app that counts writes per minute (HubSpot counts its API calls per ten seconds) is paced with max_per_second and its step carries a retry_policy. A 429 used to be retried after half a second, inside the same minute, and turned away again. Now a 429 with no Retry-After waits 10 seconds, then 20, then 30 (at most 30), and an app's own Retry-After is honoured up to the same 30 seconds (45 here, so 30). \"record_waits\" puts every wait in the calls: the 1-second pace before the second item, 10 seconds after its 429, nothing more before the third (the backoff already spaced it), and 30 seconds after the third's 429. (Recorded first against single-row Google Sheets appends; since engine 2026.10.06.5 a loop of those is sent as one call -- loop_sheet_appends_batched -- so this golden now loops over HubSpot creates, which are never batched, to keep pinning what happens to each record's own call.)",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "record_waits": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_sheet_log_paced",
+    "name": "Add each person to HubSpot",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "max_per_second": 1,
+          "dedupe_key": "{{ loop.item.email }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add them as a contact",
+            "type": "nango_proxy",
+            "retry_policy": {
+              "max_attempts": 4
+            },
+            "config": {
+              "integration_id": "hubspot",
+              "connection_id": "conn_hubspot",
+              "method": "POST",
+              "path": "/crm/v3/objects/contacts",
+              "body": {
+                "properties": {
+                  "firstname": "{{ loop.item.name }}",
+                  "email": "{{ loop.item.email }}"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "added": "{{ steps.each_person.output.count }}"
+    }
+  }
+}

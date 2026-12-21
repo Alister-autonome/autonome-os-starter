@@ -1,0 +1,25 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c9",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "simulated": true,
+    "method": "POST",
+    "path": "/crm/v3/objects/deals",
+    "status": 200
+  }
+}

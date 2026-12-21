@@ -1,0 +1,123 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "name = 'Clients' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+        "fields": "files(id,name,webViewLink)",
+        "pageSize": 1
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v4/spreadsheets/sheet_1abc/values/A1:Z200",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages",
+      "query": {
+        "q": "in:inbox newer_than:7d",
+        "maxResults": 25
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages/m1",
+      "query": {
+        "format": "metadata",
+        "metadataHeaders": [
+          "From",
+          "Subject",
+          "Date"
+        ]
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/gmail/v1/users/me/messages/m2",
+      "query": {
+        "format": "metadata",
+        "metadataHeaders": [
+          "From",
+          "Subject",
+          "Date"
+        ]
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "modifiedTime > '2026-09-14T09:00:00Z' and trashed = false",
+        "orderBy": "modifiedTime desc",
+        "pageSize": 25,
+        "fields": "files(id,name,mimeType,modifiedTime,webViewLink,lastModifyingUser(displayName))"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 1742
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/gmail/v1/users/me/drafts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "message": {
+          "raw": "U3ViamVjdDogV2Vla2x5IGJyaWVmaW5nOiB3ZWVrIHRvIDIwMjYtMDktMjENCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogYmFzZTY0DQoNCktHRWdiVzlrWld3Z2QyOTFiR1FnWVc1emQyVnlJR2hsY21VcA0K"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "draft_id": "r-draft-1",
+    "emails_read": 2,
+    "files_changed": [
+      {
+        "id": "f9",
+        "name": "Halden proposal v3",
+        "mimeType": "application/vnd.google-apps.document",
+        "modifiedTime": "2026-09-19T02:11:00.000Z",
+        "webViewLink": "https://docs.google.com/document/d/f9",
+        "lastModifyingUser": {
+          "displayName": "Cameron"
+        }
+      }
+    ]
+  }
+}

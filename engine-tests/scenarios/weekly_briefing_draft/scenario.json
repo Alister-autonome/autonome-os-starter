@@ -1,0 +1,141 @@
+{
+  "_why": "The assistant-shaped recipe (recipes/weekly-briefing-draft.json) end to end: a Drive search by the NAME the person typed, the sheet's rows, a Gmail search that returns ids only, one metadata read per id inside for_each, the week's changed files with 'now-7' resolved against the frozen clock, the model asked once with all three lists pasted in, and a Gmail draft whose 'raw' is the engine's own base64url encoding of an RFC 2822 message built from the '$mime' value. Pins: the Drive query carries the person's spreadsheet name; every Gmail read asks for metadata with exactly From/Subject/Date; the draft body is the encoded message and nothing else (decode it and the subject line names the week and the text is the model's answer); nothing is sent -- the only POST is to /drafts.",
+  "frozen_now": "2026-09-21T09:00:00",
+  "inputs": {
+    "spreadsheet_name": "Clients"
+  },
+  "workflow": {
+    "id": "wf_weekly_briefing_draft",
+    "name": "Weekly briefing draft",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "spreadsheet_name"
+      ]
+    },
+    "steps": [
+      {
+        "id": "find_sheet",
+        "name": "Find the spreadsheet by name in Google Drive",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "name = '{{ inputs.spreadsheet_name }}' and mimeType = 'application/vnd.google-apps.spreadsheet' and trashed = false",
+            "fields": "files(id,name,webViewLink)",
+            "pageSize": 1
+          },
+          "connection_id": "conn"
+        }
+      },
+      {
+        "id": "read_sheet",
+        "name": "Read the rows of its first sheet",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-sheet",
+          "method": "GET",
+          "path": "/v4/spreadsheets/{{ steps.find_sheet.output.body.files.0.id }}/values/A1:Z200",
+          "connection_id": "conn"
+        }
+      },
+      {
+        "id": "find_emails",
+        "name": "Search Gmail for the inbox of the last 7 days",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "method": "GET",
+          "path": "/gmail/v1/users/me/messages",
+          "query": {
+            "q": "in:inbox newer_than:7d",
+            "maxResults": 25
+          },
+          "connection_id": "conn"
+        }
+      },
+      {
+        "id": "email_details",
+        "name": "Read the sender, subject and preview of each email",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.find_emails.output.body.messages }}",
+          "max_per_second": 10,
+          "step": {
+            "id": "read_email",
+            "name": "Read one email's headers and preview",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-mail",
+              "method": "GET",
+              "path": "/gmail/v1/users/me/messages/{{ loop.item.id }}",
+              "query": {
+                "format": "metadata",
+                "metadataHeaders": [
+                  "From",
+                  "Subject",
+                  "Date"
+                ]
+              },
+              "connection_id": "conn"
+            }
+          }
+        }
+      },
+      {
+        "id": "recent_files",
+        "name": "Files changed in Google Drive in the last 7 days",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "modifiedTime > '{{ now-7 }}' and trashed = false",
+            "orderBy": "modifiedTime desc",
+            "pageSize": 25,
+            "fields": "files(id,name,mimeType,modifiedTime,webViewLink,lastModifyingUser(displayName))"
+          },
+          "connection_id": "conn"
+        }
+      },
+      {
+        "id": "write_briefing",
+        "name": "Write the weekly briefing from the three lists",
+        "type": "llm_generate",
+        "config": {
+          "max_tokens": 1500,
+          "prompt": "Write my weekly briefing email as plain text, under 300 words, from the three lists below and nothing else. Do not invent anything that is not in the lists. Structure: two sentences summing up the week; then one short paragraph per item I am tracking that had related emails or files this week, naming them; then a heading 'Files changed this week' with one bullet per file (name, who changed it, link); then a heading 'Emails that may need a reply' listing sender and subject. No greeting line and no sign-off; I add those.\n\nWhat I am tracking (rows from my spreadsheet; the first row is the headings):\n{{ steps.read_sheet.output.body.values }}\n\nEmails from the last 7 days (each has headers From, Subject, Date and a snippet):\n{{ steps.email_details.output.items }}\n\nFiles changed in the last 7 days:\n{{ steps.recent_files.output.body.files }}"
+        }
+      },
+      {
+        "id": "create_draft",
+        "name": "Create the briefing as a draft in Gmail",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "method": "POST",
+          "path": "/gmail/v1/users/me/drafts",
+          "body": {
+            "message": {
+              "raw": {
+                "$mime": {
+                  "subject": "Weekly briefing: week to {{ today_start_date }}",
+                  "text": "{{ steps.write_briefing.output.text }}"
+                }
+              }
+            }
+          },
+          "connection_id": "conn"
+        }
+      }
+    ],
+    "outputs": {
+      "draft_id": "{{ steps.create_draft.output.body.id }}",
+      "emails_read": "{{ steps.email_details.output.count }}",
+      "files_changed": "{{ steps.recent_files.output.body.files }}"
+    }
+  }
+}

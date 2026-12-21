@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "create_document's \"template\" isn't available for Word yet: filling in a Word template can't be done from a plan. Write the document's text in \"content\" instead (an Ask AI step can draft it), or use a Google Docs template.",
+      "failed_step": "make_doc",
+      "failed_step_name": "Fill the Word template"
+    }
+  ],
+  "refused_with": "StepError: create_document's \"template\" isn't available for Word yet: filling in a Word template can't be done from a plan. Write the document's text in \"content\" instead (an Ask AI step can draft it), or use a Google Docs template."
+}

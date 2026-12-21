@@ -1,0 +1,34 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Invoice",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Contact/Customer",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "message",
+      "text": "3 of 4 invoices matched a customer. Largest balance: Halden Earthworks (office@halden.example).",
+      "title": "Top debtors"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

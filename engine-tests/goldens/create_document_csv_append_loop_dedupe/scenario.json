@@ -1,0 +1,111 @@
+{
+  "_why": "The founder's plan, appending: list a Drive folder's photos, read each new one once ever (a for_each with the file's id as its duplicate key, carrying read_file), make every card's rows one list (map with flatten), and ADD them to the one contacts CSV, skipping anyone whose email is already in it. Ann was added from an earlier card, so her row is skipped; Bob and Cat go in (Cat's formula-looking company guarded). The second run finds no new files: the append's condition skips it and the file isn't read or touched.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "runs": [
+    {
+      "frozen_now": "2026-10-05T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-05T09:15:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_cards_to_one_csv",
+    "name": "Business cards into one CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos in the cards folder",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "'folder_cards_0001' in parents and trashed = false and mimeType contains 'image/'",
+            "orderBy": "createdTime desc",
+            "pageSize": "25",
+            "fields": "files(id,name,mimeType)"
+          }
+        }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each new card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card: their name, company, email and phone.",
+              "columns": [
+                "name",
+                "company",
+                "email",
+                "phone"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "all_rows",
+        "name": "Put every card's rows in one list",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true
+        }
+      },
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ steps.all_rows.output.items }}",
+          "columns": [
+            "name",
+            "company",
+            "email",
+            "phone"
+          ],
+          "dedupe_column": "email"
+        },
+        "condition": {
+          "field": "steps.all_rows.output.count",
+          "operator": "gt",
+          "value": 0
+        }
+      }
+    ],
+    "outputs": {
+      "read": "{{ steps.each_card.output.count }}",
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "format": "csv",
+      "mode": "append",
+      "target": "1CsvContactsFileAbc",
+      "drive_id": null,
+      "columns": null,
+      "dedupe_column": "email",
+      "rows": 1
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,name,mimeType,size,version,webViewLink,trashed",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "alt": "media",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "appended": 0,
+    "skipped": 1,
+    "rows_total": 1,
+    "written": false,
+    "url": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+    "note": "Every row was already in the file (1 skipped), so it wasn't changed."
+  }
+}

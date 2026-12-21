@@ -1,0 +1,80 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "microsoft",
+      "integration_id": "one-drive",
+      "connection_id": "conn_onedrive",
+      "format": "csv",
+      "mode": "append",
+      "target": "01CSVITEMID0001",
+      "drive_id": "b!LibraryDriveId123",
+      "columns": null,
+      "dedupe_column": null,
+      "rows": 1
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001",
+      "query": {
+        "$select": "id,name,size,file,folder,eTag,webUrl"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content",
+      "query": null
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001",
+      "query": {
+        "$select": "id,eTag"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001",
+      "query": {
+        "$select": "id,name,size,file,folder,eTag,webUrl"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content",
+      "query": null
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001",
+      "query": {
+        "$select": "id,eTag"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "PUT",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content",
+      "query": null,
+      "if_match": "\"{9A1B2C3D-0000-4000-8000-000000000001},5\"",
+      "content_type": "text/csv; charset=UTF-8",
+      "body_text": "name,email\r\nAnn Lee,ann@acme.example\r\nZoe Park,zoe@park.example\r\nBob Chan,bob@birch.example\r\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "The CSV file was changed by someone (or another run) while this step was adding to it, twice in a row, so nothing was added this time and nobody's rows were overwritten. Run it again.",
+      "failed_step": "add_rows",
+      "failed_step_name": "Add them to the contacts CSV"
+    }
+  ],
+  "refused_with": "StepError: The CSV file was changed by someone (or another run) while this step was adding to it, twice in a row, so nothing was added this time and nobody's rows were overwritten. Run it again."
+}

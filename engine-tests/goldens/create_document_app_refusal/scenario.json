@@ -1,0 +1,26 @@
+{
+  "_why": "The app turned the document away (the connection can't create files there): its sentence, a 422 from engineCreateDocument, is the step's whole error and the run's failure.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_refused_doc",
+    "name": "Refused document",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "make_doc",
+        "name": "Make the Google Doc",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Notes refused-by-app",
+          "content": "# Notes\n\nSome text."
+        }
+      }
+    ]
+  },
+  "expect_refusal": true
+}

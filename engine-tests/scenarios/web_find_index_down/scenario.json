@@ -1,0 +1,25 @@
+{
+  "_why": "When the app can't ask its web index, it answers 422 with a sentence and that sentence is the step's whole error (no status line, no JSON); the run fails at that step and says so.",
+  "frozen_now": "2026-10-02T07:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_index_down",
+    "name": "Find while the index is down",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "find",
+        "name": "Find AI papers",
+        "type": "web_find",
+        "config": {
+          "text": "index-down",
+          "topics": [
+            "ai"
+          ]
+        }
+      }
+    ]
+  }
+}

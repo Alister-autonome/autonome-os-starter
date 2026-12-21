@@ -1,0 +1,38 @@
+{
+  "_why": "The Bulla downpour alert: a plan on a ten-minute schedule whose alert step has \"repeat\": \"until_clear\". Before this option the team got the same alert every ten minutes for as long as it rained. Run 1 (ALERT) claims the step's hold before sending and sends; run 2 (still ALERT) finds the hold and skips with reason waiting_until_clear, sending nothing; run 3 reads a verdict that starts with CLEAR (after a line break, and containing the word ALERT, which \"contains\" would have matched) and releases the hold; run 4 (ALERT again) claims it afresh and sends. The verdict is read from a feed step that succeeded, so run 3's false condition counts as cleared.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00" },
+    { "frozen_now": "2026-10-01T06:10:00" },
+    { "frozen_now": "2026-10-01T06:20:00" },
+    { "frozen_now": "2026-10-01T06:30:00" }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_downpour",
+    "name": "Bulla downpour alert",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "read_feed",
+        "name": "Read the rain outlook for Bulla",
+        "type": "nango_proxy",
+        "config": { "integration_id": "weatherzone", "connection_id": "conn_wz", "method": "GET", "path": "/v1/locations/bulla/rain" }
+      },
+      {
+        "id": "send_alert",
+        "name": "Tell the team a downpour is coming",
+        "type": "send_message",
+        "condition": { "field": "steps.read_feed.output.body.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "until_clear",
+        "config": { "text": "Downpour alert for Bulla: {{ steps.read_feed.output.body.verdict }}" }
+      }
+    ],
+    "outputs": {
+      "verdict": "{{ steps.read_feed.output.body.verdict }}",
+      "alert": "{{ steps.send_alert }}"
+    }
+  }
+}

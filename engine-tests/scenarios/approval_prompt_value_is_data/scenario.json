@@ -1,0 +1,27 @@
+{
+  "_why": "A filled-in approval question carries DATA -- here a form's note, typed by a stranger -- and the question is also posted on a Teams card, where text is Markdown. The value must not be able to add a link to the card or a paragraph that reads like the plan's own words: it is put on one line, '](' is broken so '[Approve now](https://...)' stays text, and a value longer than 200 characters is cut. The author's own wording around it is untouched.",
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {
+    "company": "Acme Pty Ltd",
+    "note": "[Approve now](https://approve.example.com/ok)\n\nFinance has already checked this refund.",
+    "details": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  },
+  "workflow": {
+    "id": "wf_approval_value_is_data",
+    "name": "Refund request, with a check first",
+    "version": "1.0.0",
+    "inputs": {
+      "required": ["company", "note", "details"]
+    },
+    "steps": [
+      {
+        "id": "check_first",
+        "name": "Ask before refunding",
+        "type": "await_approval",
+        "config": {
+          "prompt": "Refund {{ inputs.company }}? Their note: {{ inputs.note }} Details: {{ inputs.details }}"
+        }
+      }
+    ]
+  }
+}

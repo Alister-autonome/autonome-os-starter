@@ -1,0 +1,45 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 38
+    },
+    {
+      "kind": "document",
+      "app": "microsoft",
+      "integration_id": "ONEDRIVE",
+      "connection_id": "",
+      "title": "Weekly summary 2026-10-30",
+      "folder": null,
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": 27,
+      "content_head": "(a model would answer here)",
+      "also_pdf": false
+    },
+    {
+      "kind": "email",
+      "sender": "company",
+      "to": [
+        "team@ourco.example"
+      ],
+      "subject": "Weekly summary",
+      "html_chars": 77,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": false
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "url": "https://contoso.sharepoint.example/personal/doc_sysytn.docx",
+    "sent": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_why": "The same append in OneDrive, by the file's path: Graph's driveItem gives its id and eTag, the content is downloaded by id, and the merged text is PUT back to that item WITH If-Match: that eTag, so a change by anyone in between is a 412, not a lost row. The eTag is also read again just before the PUT. The file had LF line endings and no BOM, and it keeps both; the new rows go under its own header (source, which the records lack, left empty).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example",
+        "phone": "(03) 9000 1234"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_onedrive",
+    "name": "Keep one contacts CSV in OneDrive",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "format": "csv",
+          "mode": "append",
+          "target": "/Contacts/contacts.csv",
+          "rows": "{{ inputs.people }}",
+          "columns": [
+            "name",
+            "email",
+            "phone"
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}"
+    }
+  }
+}

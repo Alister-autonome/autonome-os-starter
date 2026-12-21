@@ -1,0 +1,27 @@
+{
+  "_why": "Older custom code reported a job it couldn't do by RETURNING {error: \"...\"}; the runtime handed that back as a successful {result: {error}}, so the step \"worked\" and the run failed later with \"didn't return result.items\", hiding the reason. A result whose only field is a text error now fails the custom step itself with that sentence, so scripts already saved behave sensibly. Nothing after it runs.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_custom_error_result",
+    "name": "Tidy the scans",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "tidy",
+        "name": "Tidy the scans",
+        "type": "custom_script",
+        "config": { "worker": "cs_errorresult001", "args": { "scans": [] } }
+      },
+      {
+        "id": "tell",
+        "name": "Tell the team",
+        "type": "send_message",
+        "config": { "text": "{{ steps.tidy.output.result.items }}" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 31
+    },
+    {
+      "kind": "email",
+      "sender": "company",
+      "to": [
+        "ann@ourco.example",
+        "client@elsewhere.example"
+      ],
+      "subject": "Today's summary",
+      "html_chars": 34,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": false
+    },
+    {
+      "kind": "pause",
+      "step_id": "mail",
+      "prompt": "Send the email \"Email the summary\" to 1 person outside the company (client@elsewhere.example)? Subject: Today's summary. It is sent from the company's email address and can't be recalled.",
+      "dry_run": false,
+      "run_options": {
+        "for_each_limit": null,
+        "skip_dedupe": false,
+        "timezone": "UTC"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "paused",
+      "error": null
+    }
+  ],
+  "outputs": null,
+  "paused": {
+    "step_id": "mail",
+    "prompt": "Send the email \"Email the summary\" to 1 person outside the company (client@elsewhere.example)? Subject: Today's summary. It is sent from the company's email address and can't be recalled."
+  }
+}

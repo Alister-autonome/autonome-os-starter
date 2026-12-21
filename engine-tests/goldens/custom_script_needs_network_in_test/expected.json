@@ -1,0 +1,20 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.7",
+  "calls": [
+    {
+      "kind": "custom_step",
+      "worker": "cs_netlookup00001",
+      "dry_run": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "why": "This code reaches the internet, so a test can't run it; it runs for real when the plan does.",
+    "counted": "Nothing to go through in this test: the list comes from a step a test doesn't really send, so it has no records yet. When this runs for real, it goes through them."
+  }
+}

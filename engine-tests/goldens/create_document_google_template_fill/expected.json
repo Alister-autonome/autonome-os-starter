@@ -1,0 +1,32 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Project file: Acme Pty Ltd",
+      "folder": null,
+      "drive_id": null,
+      "template": "1TmPlAtEiDaBcDeFgHiJ",
+      "replacements": {
+        "[[client_name]]": "Acme Pty Ltd",
+        "[[project_name]]": "Warehouse fit-out",
+        "{{start_date}}": "2026-10-05"
+      },
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "file": "https://docs.google.com/document/d/doc_18moo3b/edit"
+  }
+}

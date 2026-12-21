@@ -1,0 +1,30 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "huge_scan_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 69
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "The file is 14 MB; a Read a file step reads files of up to 10 MB. Save a smaller copy (a photo at a lower resolution, or fewer pages) and point the step at that.",
+      "failed_step": "read_scan",
+      "failed_step_name": "Read the business card"
+    }
+  ],
+  "refused_with": "StepError: The file is 14 MB; a Read a file step reads files of up to 10 MB. Save a smaller copy (a photo at a lower resolution, or fewer pages) and point the step at that."
+}

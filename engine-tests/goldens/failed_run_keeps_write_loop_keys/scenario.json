@@ -1,0 +1,90 @@
+{
+  "_why": "A failed run gives back only what it READ. Here a loop posts a chat reminder for each overdue invoice (a write) and claims each invoice's key; a second loop adds a note to each invoice in Xero (a POST, another write) but says dedupe_keep_on_failure: false, so its keys go back if the run fails; then the plan's outputs name a field the Xero loop never returns, so the run fails after everything ran. The reminder loop keeps its keys -- giving them back could post every reminder twice -- and the Xero loop's go back as its setting asks: one give_back naming only that loop, and released_keys on the report. Run 2 (the plan not yet fixed): every reminder is skipped as already sent, the notes are added again, and the run fails the same way.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "runs": [
+    {
+      "frozen_now": "2026-10-06T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-06T10:00:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_chase_overdue",
+    "name": "Chase overdue invoices",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "remind_each",
+        "name": "Email each overdue client",
+        "type": "for_each",
+        "config": {
+          "input": [
+            {
+              "id": "inv_101",
+              "email": "ann@acme.example"
+            },
+            {
+              "id": "inv_102",
+              "email": "bob@birch.example"
+            }
+          ],
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "remind",
+            "name": "Send the reminder",
+            "type": "send_message",
+            "config": {
+              "text": "Reminder sent for {{ loop.item.id }}."
+            }
+          }
+        }
+      },
+      {
+        "id": "note_each",
+        "name": "Note each invoice in Xero",
+        "type": "for_each",
+        "config": {
+          "input": [
+            {
+              "id": "inv_101"
+            },
+            {
+              "id": "inv_102"
+            }
+          ],
+          "dedupe_key": "{{ loop.item.id }}",
+          "dedupe_keep_on_failure": false,
+          "step": {
+            "id": "add_note",
+            "name": "Add the note",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "xero",
+              "connection_id": "conn_x",
+              "method": "POST",
+              "path": "/api.xro/2.0/Invoices/{{ loop.item.id }}/History",
+              "body": {
+                "HistoryRecords": [
+                  {
+                    "Details": "Chased"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "chased": "{{ steps.remind_each.output.count }}",
+      "summary": "{{ steps.note_each.output.no_such_field }}"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "_why": "It's a Google Sheet.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "Contacts",
+      "mimeType": "application/vnd.google-apps.spreadsheet",
+      "size": "240",
+      "version": "4",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  }
+]

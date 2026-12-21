@@ -1,0 +1,33 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.7",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "custom_step",
+      "worker": "cs_tidyrows000001",
+      "dry_run": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "tidied": 2,
+    "first": {
+      "name": "Ann Lee",
+      "checked": true
+    },
+    "rows_held_back": 2
+  }
+}

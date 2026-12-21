@@ -1,0 +1,27 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "pricelist_pdf_0001",
+      "drive_id": null,
+      "output": "text",
+      "columns": [],
+      "instructions_chars": 25
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "text": "# Price list\n\n| Item | Price |\n| --- | --- |\n| Widget | $4.00 |\n| Gadget | $9.50 |",
+    "type": "pdf",
+    "model": null
+  }
+}

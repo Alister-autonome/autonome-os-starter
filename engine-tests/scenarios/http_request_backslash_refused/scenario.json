@@ -1,0 +1,21 @@
+{
+  "_why": "urlsplit reads \"http://nango.test\\@evil.example/\" as a call to evil.example, but urllib3 -- the parser requests sends with -- reads it as nango.test, the platform's own Nango host. The engine must refuse a backslash anywhere in the URL, and make both parsers agree on the host, before any request is built. No response is recorded, so a call that got through would be an UnmatchedCall.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_backslash",
+    "name": "A URL two parsers read differently is refused",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "fetch",
+        "name": "Fetch the page",
+        "type": "http_request",
+        "config": { "method": "GET", "url": "http://nango.test\\@evil.example/" }
+      }
+    ]
+  }
+}

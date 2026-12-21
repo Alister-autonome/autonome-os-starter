@@ -1,0 +1,55 @@
+{
+  "_why": "A test of the same plan reads for real (a read changes nothing), so a person sees what the files say before going live.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_receipts",
+    "name": "Read the receipts",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "files",
+        "name": "List the receipts in OneDrive",
+        "type": "app_call",
+        "config": {
+          "binding": "ONEDRIVE",
+          "method": "listFiles",
+          "args": [
+            {
+              "folder": "Receipts"
+            }
+          ]
+        }
+      },
+      {
+        "id": "each",
+        "name": "Read each receipt",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.files.output.result }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read",
+            "name": "Read the supplier and total",
+            "type": "read_file",
+            "config": {
+              "app": "microsoft",
+              "integration_id": "ONEDRIVE",
+              "file": "{{ loop.item.id }}",
+              "instructions": "The supplier and the total.",
+              "columns": [
+                "name",
+                "company"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "count": "{{ steps.each.output.count }}"
+    }
+  }
+}

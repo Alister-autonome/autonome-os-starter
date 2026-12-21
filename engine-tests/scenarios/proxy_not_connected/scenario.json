@@ -1,0 +1,15 @@
+{
+  "_why": "The app hands the engine each plan with its connection ids swapped for the company's own, and removes the id when the company hasn't connected that app (so a pasted blueprint can never borrow another company's connection). Pins: a step left without a connection fails with a sentence that says which app to connect, and nothing is sent to the provider.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_not_connected",
+    "name": "Read the sheet",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "read_rows", "name": "Read the rows of the sheet", "type": "nango_proxy", "config": { "integration_id": "google-sheet", "method": "GET", "path": "/v4/spreadsheets/abc/values/A1:D20" } }
+    ]
+  }
+}

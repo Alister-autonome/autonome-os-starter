@@ -1,0 +1,108 @@
+{
+  "_why": "The email that arrived as two headings over seven empty rows. A digest over customer GROUPS was given the columns \"customer\" and \"amount\" -- both real field names, both belonging to the invoices INSIDE each group and to no group itself. Every cell resolved to nothing, the table rendered anyway, and every step reported success. A column no row has is a typo, not a quiet day, so the engine now says which column and what the rows actually have.",
+  "expect_refusal": true,
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_wrong_column",
+    "name": "Overdue bands, mistyped columns",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "derive_overdue_days",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "fields": [
+            {
+              "name": "days_overdue",
+              "days_since": "Terms.DueDate"
+            },
+            {
+              "name": "customer",
+              "copy": "Customer.Name"
+            },
+            {
+              "name": "balance",
+              "copy": "BalanceDueAmount"
+            }
+          ]
+        }
+      },
+      {
+        "id": "aggregate_by_customer",
+        "type": "aggregate",
+        "config": {
+          "input": "{{ steps.derive_overdue_days.output.items }}",
+          "group_by": "customer",
+          "measures": [
+            {
+              "name": "total_owed",
+              "sum": "balance"
+            },
+            {
+              "name": "worst_days",
+              "max": "days_overdue"
+            },
+            {
+              "name": "invoices",
+              "count": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "email_31_plus",
+        "type": "send_email",
+        "condition": {
+          "field": "steps.aggregate_by_customer.output.count",
+          "operator": "gt",
+          "value": "0"
+        },
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "cameron.lee1@example.com",
+          "subject": "Overdue invoices, 31+ days",
+          "html": "<p>The following customers are badly overdue:</p>[[digest]]",
+          "digest": {
+            "input": "{{ steps.aggregate_by_customer.output.groups }}",
+            "where": {
+              "field": "worst_days",
+              "operator": "gt",
+              "value": "30"
+            },
+            "fields": [
+              {
+                "label": "Customer",
+                "path": "customer"
+              },
+              {
+                "label": "Amount",
+                "path": "amount"
+              }
+            ],
+            "empty_text": "No overdue invoices."
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "customers": "{{ steps.aggregate_by_customer.output.count }}"
+    }
+  }
+}

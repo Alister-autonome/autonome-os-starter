@@ -1,0 +1,186 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-06T09:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "remind_each",
+        "key": "inv_101",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Reminder sent for inv_101.",
+      "title": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "remind_each",
+        "key": "inv_102",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Reminder sent for inv_102.",
+      "title": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "inv_101",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/inv_101/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "inv_102",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/inv_102/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "give_back",
+      "step_ids": [
+        "note_each"
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Everything ran; the plan's outputs couldn't be read back: Step \"Note each invoice in Xero\" didn't return \"no_such_field\", so {{ steps.note_each.output.no_such_field }} couldn't be filled in.",
+      "released_keys": {
+        "note_each": 2
+      }
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-06T10:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "remind_each",
+        "key": "inv_101",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "remind_each",
+        "key": "inv_102",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "inv_101",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/inv_101/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "note_each",
+        "key": "inv_102",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/inv_102/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Chased"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "give_back",
+      "step_ids": [
+        "note_each"
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Everything ran; the plan's outputs couldn't be read back: Step \"Note each invoice in Xero\" didn't return \"no_such_field\", so {{ steps.note_each.output.no_such_field }} couldn't be filled in.",
+      "released_keys": {
+        "note_each": 2
+      }
+    }
+  ],
+  "runs": [
+    {
+      "refused_with": "ValueError: Everything ran; the plan's outputs couldn't be read back: Step \"Note each invoice in Xero\" didn't return \"no_such_field\", so {{ steps.note_each.output.no_such_field }} couldn't be filled in."
+    },
+    {
+      "refused_with": "ValueError: Everything ran; the plan's outputs couldn't be read back: Step \"Note each invoice in Xero\" didn't return \"no_such_field\", so {{ steps.note_each.output.no_such_field }} couldn't be filled in."
+    }
+  ]
+}

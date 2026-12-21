@@ -1,0 +1,30 @@
+[
+  {
+    "_why": "Three new photos in the folder, newest first.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "card_ann_0001",
+          "name": "ann.jpg",
+          "mimeType": "image/jpeg"
+        },
+        {
+          "id": "card_bob_0002",
+          "name": "bob.jpg",
+          "mimeType": "image/jpeg"
+        },
+        {
+          "id": "card_cat_0003",
+          "name": "cat.jpg",
+          "mimeType": "image/jpeg"
+        }
+      ]
+    },
+    "repeatable": true
+  }
+]

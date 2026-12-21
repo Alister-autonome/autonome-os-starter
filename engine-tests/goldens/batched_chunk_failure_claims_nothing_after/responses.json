@@ -1,0 +1,23 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/s1/values/Log!A:B:append"
+    },
+    "status": 400,
+    "body": {
+      "error": "bad"
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/s1/values/Log!A:B:append"
+    },
+    "status": 200,
+    "body": {
+      "ok": 1
+    },
+    "repeatable": true
+  }
+]

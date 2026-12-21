@@ -1,0 +1,174 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Downpour alert for Bulla: ALERT: 32mm expected in the next hour",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T06:10:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 3,
+      "frozen_now": "2026-10-01T06:20:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "release": true,
+        "claimed_before": "2026-10-01T06:20:00Z"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 4,
+      "frozen_now": "2026-10-01T06:30:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/v1/locations/bulla/rain",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Downpour alert for Bulla: ALERT: a second band, 40mm expected",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "verdict": "ALERT: 32mm expected in the next hour",
+        "alert": {
+          "status": "success",
+          "output": {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          "hold": "set"
+        }
+      }
+    },
+    {
+      "outputs": {
+        "verdict": "ALERT: 28mm expected in the next hour",
+        "alert": {
+          "status": "skipped",
+          "reason": "waiting_until_clear",
+          "output": null
+        }
+      }
+    },
+    {
+      "outputs": {
+        "verdict": "\n  CLEAR -- the rain has eased, no ALERT needed",
+        "alert": {
+          "status": "skipped",
+          "output": null,
+          "hold": "cleared"
+        }
+      }
+    },
+    {
+      "outputs": {
+        "verdict": "ALERT: a second band, 40mm expected",
+        "alert": {
+          "status": "success",
+          "output": {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          "hold": "set"
+        }
+      }
+    }
+  ]
+}

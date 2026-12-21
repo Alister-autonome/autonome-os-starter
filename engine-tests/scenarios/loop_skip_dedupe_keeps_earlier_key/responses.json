@@ -1,0 +1,6 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/a/History" }, "status": 500, "body": { "message": "Xero is having a moment" } },
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/b/History" }, "status": 500, "body": { "message": "Xero is having a moment" } },
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/c/History" }, "status": 200, "body": { "ok": true } },
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/b/History" }, "status": 200, "body": { "ok": true } }
+]

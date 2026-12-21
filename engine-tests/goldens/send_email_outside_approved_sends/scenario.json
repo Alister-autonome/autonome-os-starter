@@ -1,0 +1,60 @@
+{
+  "_why": "Approved, the run carries on at the email step itself (it was never sent) and sends it with the approval, so it may go outside the company. The earlier step is not run again.",
+  "frozen_now": "2026-10-30T08:05:00",
+  "dry_run": false,
+  "inputs": {},
+  "resume": {
+    "step_id": "mail",
+    "context": {
+      "inputs": {},
+      "steps": {
+        "write": {
+          "status": "success",
+          "output": {
+            "text": "(a model would answer here)",
+            "model": "@cf/test/model"
+          }
+        }
+      }
+    },
+    "decision": {
+      "decided_by": "admin@ourco.example",
+      "decided_at": "2026-10-30T08:04:00Z",
+      "note": null
+    }
+  },
+  "workflow": {
+    "id": "wf_daily_outside",
+    "name": "Daily summary to a client",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the daily summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short summary of today."
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the summary",
+        "type": "send_email",
+        "config": {
+          "sender": "company",
+          "to": [
+            "ann@ourco.example",
+            "client@elsewhere.example"
+          ],
+          "subject": "Today's summary",
+          "html": "<p>{{ steps.write.output.text }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "sent": "{{ steps.mail.output.sent }}",
+      "approved": "{{ steps.mail.output.approved }}",
+      "outside": "{{ steps.mail.output.outside_recipients }}"
+    }
+  }
+}

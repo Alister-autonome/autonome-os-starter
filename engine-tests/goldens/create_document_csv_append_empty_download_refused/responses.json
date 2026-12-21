@@ -1,0 +1,28 @@
+[
+  {
+    "_why": "A 240-byte CSV.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "240",
+      "version": "4",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "The download came back with nothing in it.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": ""
+  }
+]

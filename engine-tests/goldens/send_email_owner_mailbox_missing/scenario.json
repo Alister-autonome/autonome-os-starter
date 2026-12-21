@@ -1,0 +1,35 @@
+{
+  "_why": "From the plan owner's own mailbox when they haven't connected one: the Mail block's sentence is the step's whole error, and nothing is sent from anyone else's mailbox.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_owner_mail",
+    "name": "Email from my own mailbox",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the daily summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short summary of today."
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the summary",
+        "type": "send_email",
+        "config": {
+          "sender": "owner",
+          "to": [
+            "ann@ourco.example"
+          ],
+          "subject": "no-own-mailbox check",
+          "html": "<p>{{ steps.write.output.text }}</p>"
+        }
+      }
+    ]
+  }
+}

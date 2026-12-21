@@ -1,0 +1,124 @@
+{
+  "engine_version": "2026.10.01.1",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-09-30T23:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert|2026-10-01",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Storm warning: ALERT: storms this afternoon",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T05:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert|2026-10-01",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 3,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 4,
+      "frozen_now": "2026-10-01T23:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert|2026-10-02",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Storm warning: ALERT: more storms today",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "alert": {
+          "status": "success",
+          "output": {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          "hold": "set"
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "reason": "waiting_until_tomorrow",
+          "output": null
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "output": null
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "success",
+          "output": {
+            "sent": true,
+            "delivered": 1,
+            "dry_run": false
+          },
+          "hold": "set"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-01T06:00:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postMessage",
+      "query": null,
+      "headers": {},
+      "json": {
+        "channel": "site-ops",
+        "text": "Downpour alert for Bulla: ALERT: 32mm"
+      },
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postEphemeral",
+      "query": null,
+      "headers": {},
+      "json": {
+        "channel": "site-ops-backup",
+        "text": "Couldn't post in #site-ops. Downpour alert for Bulla: ALERT: 32mm"
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-01T06:10:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 3,
+      "frozen_now": "2026-10-01T06:20:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "release": true,
+        "claimed_before": "2026-10-01T06:20:00Z"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 4,
+      "frozen_now": "2026-10-01T06:30:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postMessage",
+      "query": null,
+      "headers": {},
+      "json": {
+        "channel": "site-ops",
+        "text": "Downpour alert for Bulla: ALERT: 41mm"
+      },
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postEphemeral",
+      "query": null,
+      "headers": {},
+      "json": {
+        "channel": "site-ops-backup",
+        "text": "Couldn't post in #site-ops. Downpour alert for Bulla: ALERT: 41mm"
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "release": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "500 error calling POST /proxy/chat.postEphemeral: {\"ok\": false, \"error\": \"internal_error\"}",
+      "failed_step": "post_alert_fallback",
+      "failed_step_name": "Post it in #site-ops-backup instead"
+    },
+    {
+      "kind": "run",
+      "number": 5,
+      "frozen_now": "2026-10-01T06:40:00+00:00"
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "post_alert",
+        "key": "hold|post_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/chat.postMessage",
+      "query": null,
+      "headers": {},
+      "json": {
+        "channel": "site-ops",
+        "text": "Downpour alert for Bulla: ALERT: 41mm"
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "alert": {
+          "status": "error",
+          "error": "500 error calling POST /proxy/chat.postMessage: {\"ok\": false, \"error\": \"internal_error\"}",
+          "hold": "set"
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "reason": "waiting_until_clear",
+          "output": null
+        }
+      }
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "skipped",
+          "output": null,
+          "hold": "cleared"
+        }
+      }
+    },
+    {
+      "refused_with": "StepError: 500 error calling POST /proxy/chat.postEphemeral: {\"ok\": false, \"error\": \"internal_error\"}"
+    },
+    {
+      "outputs": {
+        "alert": {
+          "status": "success",
+          "output": {
+            "status": 200,
+            "body": {
+              "ok": true,
+              "ts": "1727764800.000100"
+            }
+          },
+          "hold": "set"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/drive/v3/files" }, "status": 200, "body": { "files": [ { "id": "doc1", "name": "Harbour fit-out" }, { "id": "doc2", "name": "Northside extension" } ] } }
+]

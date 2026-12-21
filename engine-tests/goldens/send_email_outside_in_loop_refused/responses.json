@@ -1,0 +1,21 @@
+[
+  {
+    "match": {
+      "method": "LISTCARDS",
+      "path": "/app/BOARD/listCards"
+    },
+    "status": 200,
+    "body": {
+      "result": [
+        {
+          "name": "Ann",
+          "email": "ann@ourco.example"
+        },
+        {
+          "name": "Cleo",
+          "email": "cleo@elsewhere.example"
+        }
+      ]
+    }
+  }
+]

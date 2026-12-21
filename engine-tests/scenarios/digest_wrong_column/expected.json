@@ -1,0 +1,22 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Invoice",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "This email's summary has a column nothing it was given has: \"Amount\" (reads \"amount\"). Every row would have come out blank under that heading. The records it is summarising have: count, customer, invoices, items, key, total_owed, worst_days.",
+      "failed_step": "email_31_plus",
+      "failed_step_name": "email_31_plus"
+    }
+  ],
+  "refused_with": "StepError: This email's summary has a column nothing it was given has: \"Amount\" (reads \"amount\"). Every row would have come out blank under that heading. The records it is summarising have: count, customer, invoices, items, key, total_owed, worst_days."
+}

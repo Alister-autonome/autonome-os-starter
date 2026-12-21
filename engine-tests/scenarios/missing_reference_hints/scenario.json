@@ -1,0 +1,33 @@
+{
+  "_why": "What a reference that can't be filled in says, in each of the ways it happens, in a real run. Each step below is set to carry on when it fails, and the plan hands back each one's error. Pins the sentences: a step that was skipped (and what to do about it), a step that failed earlier, a step that hasn't run yet at that point (later in the plan or on a path not taken), a step id the plan doesn't have, a result read without 'output', an input the run wasn't given, and a loop reference outside a loop. Every sentence names the step by the name a person sees on the canvas and quotes the reference as written; none is the bare quoted path a KeyError prints.",
+  "frozen_now": "2026-10-02T08:00:00",
+  "dry_run": false,
+  "inputs": { "go": "no" },
+  "workflow": {
+    "id": "wf_reference_hints",
+    "name": "Reference sentences",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "hello", "name": "Say hello", "type": "llm_generate", "config": { "prompt": "Say hello." } },
+      { "id": "check", "name": "Check the order", "type": "llm_generate", "condition": { "field": "inputs.go", "operator": "eq", "value": "yes" }, "config": { "prompt": "Check the order." } },
+      { "id": "use_skipped", "name": "Use the skipped check", "type": "send_message", "on_failure": "continue", "config": { "text": "Check said: {{ steps.check.output.text }}" } },
+      { "id": "use_input", "name": "Greet the customer", "type": "send_message", "on_failure": "continue", "config": { "text": "Hello {{ inputs.customer_name }}" } },
+      { "id": "use_failed", "name": "Use the failed greeting", "type": "send_message", "on_failure": "continue", "config": { "text": "Sent: {{ steps.use_input.output.sent }}" } },
+      { "id": "use_later", "name": "Use the summary too early", "type": "send_message", "on_failure": "continue", "config": { "text": "Summary: {{ steps.summary.output.text }}" } },
+      { "id": "use_unknown", "name": "Use a step that isn't there", "type": "send_message", "on_failure": "continue", "config": { "text": "Total: {{ steps.totals.output.sum }}" } },
+      { "id": "use_no_output", "name": "Read hello without output", "type": "send_message", "on_failure": "continue", "config": { "text": "Hello said: {{ steps.hello.text }}" } },
+      { "id": "use_loop", "name": "Use a loop item outside a loop", "type": "send_message", "on_failure": "continue", "config": { "text": "Item: {{ loop.item.name }}" } },
+      { "id": "summary", "name": "Write the summary", "type": "llm_generate", "config": { "prompt": "Summarise." } }
+    ],
+    "outputs": {
+      "skipped": "{{ steps.use_skipped.error }}",
+      "input": "{{ steps.use_input.error }}",
+      "failed": "{{ steps.use_failed.error }}",
+      "later": "{{ steps.use_later.error }}",
+      "unknown": "{{ steps.use_unknown.error }}",
+      "no_output": "{{ steps.use_no_output.error }}",
+      "loop": "{{ steps.use_loop.error }}"
+    }
+  }
+}

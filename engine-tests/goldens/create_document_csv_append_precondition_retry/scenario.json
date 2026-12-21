@@ -1,0 +1,48 @@
+{
+  "_why": "Two runs (or a person) writing the same CSV at once must not lose each other's rows. The first PUT carries the eTag read with the file; somebody added Zoe in between, so OneDrive answers 412. The app starts the read-merge-write again ONCE: it reads the new eTag and the file with Zoe in it, merges the new row under it, and the second PUT (with the new eTag) is taken. Zoe's row is kept.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_retry",
+    "name": "Contacts in a shared library",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "format": "csv",
+          "mode": "append",
+          "target": "01CSVITEMID0001",
+          "drive_id": "b!LibraryDriveId123",
+          "rows": "{{ inputs.people }}",
+          "dedupe_column": "email"
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}"
+    }
+  }
+}

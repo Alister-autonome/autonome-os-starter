@@ -1,0 +1,71 @@
+{
+  "_why": "A loop of reads may work on several records at once (\"parallel\": up to 5; reading 25 photos one by one at 40-75 seconds each took a quarter of an hour). Here five cards are read three at a time, each its own durable unit; however they finish, the loop's items come back in the list's order, each card's key is still claimed one item at a time, and the rows made from them are in order too.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_cards_parallel",
+    "name": "Read the cards, three at a time",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "'folder_cards_0001' in parents"
+          }
+        }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "parallel": 3,
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card.",
+              "columns": [
+                "name",
+                "email"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "rows",
+        "name": "Every card's rows",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true
+        }
+      }
+    ],
+    "outputs": {
+      "read": "{{ steps.each_card.output.count }}",
+      "rows": "{{ steps.rows.output.items }}"
+    }
+  }
+}

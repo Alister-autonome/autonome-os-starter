@@ -1,0 +1,15 @@
+[
+  {
+    "_why": "The tracker.",
+    "match": {
+      "method": "READFILE",
+      "path": "/app/FILES/readFile"
+    },
+    "body": {
+      "result": {
+        "name": "tracker.csv",
+        "text": "name,email,owes\nAlex,alex@example.com,timesheet week 43\nJo,jo@example.com,SWMS expires 2026-11-02\n"
+      }
+    }
+  }
+]

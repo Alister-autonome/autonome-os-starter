@@ -1,0 +1,33 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 43
+    },
+    {
+      "kind": "document",
+      "app": "microsoft",
+      "integration_id": "one-drive",
+      "connection_id": "conn_onedrive",
+      "title": "Board report 2026-10-05",
+      "folder": "/Reports/2026",
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": 27,
+      "content_head": "(a model would answer here)",
+      "also_pdf": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "doc": "https://contoso.sharepoint.example/personal/doc_zk03n0.docx",
+    "pdf": "https://contoso.sharepoint.example/personal/doc_zk03n0.pdf"
+  }
+}

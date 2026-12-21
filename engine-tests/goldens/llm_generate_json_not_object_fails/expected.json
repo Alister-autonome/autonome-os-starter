@@ -1,0 +1,19 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 21,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "The AI step was asked for structured data and didn't send any back. Try again, or make the instructions clearer.",
+      "failed_step": "x",
+      "failed_step_name": "Ask the AI"
+    }
+  ],
+  "refused_with": "StepError: The AI step was asked for structured data and didn't send any back. Try again, or make the instructions clearer."
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "match": {
+      "method": "LISTFILES",
+      "path": "/app/ONEDRIVE/listFiles"
+    },
+    "status": 200,
+    "body": {
+      "result": [
+        {
+          "id": "card_ann_0001",
+          "name": "a.jpg"
+        },
+        {
+          "id": "card_bob_0002",
+          "name": "b.jpg"
+        }
+      ]
+    }
+  }
+]

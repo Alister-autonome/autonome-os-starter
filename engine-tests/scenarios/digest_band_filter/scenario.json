@@ -1,0 +1,155 @@
+{
+  "_why": "The bug that sent 'No overdue invoices' over 283 real overdue invoices. A digest filters its rows with \"worst_days is more than 30\", and the 30 arrives as the STRING \"30\" -- which is what a text box produces and what a model writes into JSON. Comparing an int to a str raised, the raise was caught as 'no match', and every row was dropped in silence. This scenario pins that the filter works with the threshold written either way. It also pins the digest's list key. The engine read \"items\" while every draft the product produced said \"input\" -- so the list was handed to a key nobody read, every digest rendered zero rows, and the emails went out saying there was nothing to report. Both spellings render the same rows here. The money column carries \"format\": \"currency\", so the rendered dollars and separators are pinned here rather than trusted -- \"1403899.05\" in an email to a customer is the kind of nearly-correct that ships.",
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_band",
+    "name": "Overdue bands",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "derive_overdue_days",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "fields": [
+            {
+              "name": "days_overdue",
+              "days_since": "Terms.DueDate"
+            },
+            {
+              "name": "customer",
+              "copy": "Customer.Name"
+            },
+            {
+              "name": "balance",
+              "copy": "BalanceDueAmount"
+            }
+          ]
+        }
+      },
+      {
+        "id": "aggregate_by_customer",
+        "type": "aggregate",
+        "config": {
+          "input": "{{ steps.derive_overdue_days.output.items }}",
+          "group_by": "customer",
+          "measures": [
+            {
+              "name": "total_owed",
+              "sum": "balance"
+            },
+            {
+              "name": "worst_days",
+              "max": "days_overdue"
+            },
+            {
+              "name": "invoices",
+              "count": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "email_31_plus",
+        "type": "send_email",
+        "condition": {
+          "field": "steps.aggregate_by_customer.output.count",
+          "operator": "gt",
+          "value": "0"
+        },
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "cameron.lee1@example.com",
+          "subject": "Overdue invoices, 31+ days",
+          "html": "<p>The following customers are badly overdue:</p>[[digest]]",
+          "digest": {
+            "input": "{{ steps.aggregate_by_customer.output.groups }}",
+            "where": {
+              "field": "worst_days",
+              "operator": "gt",
+              "value": "30"
+            },
+            "fields": [
+              {
+                "label": "Customer",
+                "path": "key"
+              },
+              {
+                "label": "Total owed",
+                "path": "total_owed",
+                "format": "currency"
+              },
+              {
+                "label": "Days overdue",
+                "path": "worst_days",
+                "format": "number"
+              }
+            ],
+            "empty_text": "No overdue invoices."
+          }
+        }
+      },
+      {
+        "id": "email_31_plus_legacy_items",
+        "type": "send_email",
+        "condition": {
+          "field": "steps.aggregate_by_customer.output.count",
+          "operator": "gt",
+          "value": "0"
+        },
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "cameron.lee1@example.com",
+          "subject": "Overdue invoices, 31+ days (legacy digest key)",
+          "html": "<p>The following customers are badly overdue:</p>[[digest]]",
+          "digest": {
+            "items": "{{ steps.aggregate_by_customer.output.groups }}",
+            "where": {
+              "field": "worst_days",
+              "operator": "gt",
+              "value": "30"
+            },
+            "fields": [
+              {
+                "label": "Customer",
+                "path": "key"
+              },
+              {
+                "label": "Total owed",
+                "path": "total_owed",
+                "format": "currency"
+              },
+              {
+                "label": "Days overdue",
+                "path": "worst_days",
+                "format": "number"
+              }
+            ],
+            "empty_text": "No overdue invoices."
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "customers": "{{ steps.aggregate_by_customer.output.count }}"
+    }
+  }
+}

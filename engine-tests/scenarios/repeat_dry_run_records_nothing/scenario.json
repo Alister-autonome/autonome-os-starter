@@ -1,0 +1,31 @@
+{
+  "_why": "A test of an \"until_clear\" step checks its hold but never records or releases one. Run 1 (a test, ALERT): the check is made with record false, nothing is held, the step runs as a test (nothing sent) and its record says would_set. Run 2 (a real run, ALERT): the claim finds nothing held -- the test recorded nothing -- so it sends and sets the hold. Run 3 (a test, CLEAR): the hold would clear, but no release call is made. Run 4 (a test, ALERT): the hold is still there -- the test released nothing -- so it is skipped as waiting_until_clear, which is what a real run would do.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00", "dry_run": true, "inputs": { "verdict": "ALERT: 32mm" } },
+    { "frozen_now": "2026-10-01T06:10:00", "dry_run": false, "inputs": { "verdict": "ALERT: 32mm" } },
+    { "frozen_now": "2026-10-01T06:20:00", "dry_run": true, "inputs": { "verdict": "CLEAR" } },
+    { "frozen_now": "2026-10-01T06:30:00", "dry_run": true, "inputs": { "verdict": "ALERT: 30mm" } }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_test",
+    "name": "Bulla downpour alert",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict"] },
+    "steps": [
+      {
+        "id": "send_alert",
+        "name": "Tell the team a downpour is coming",
+        "type": "send_message",
+        "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "until_clear",
+        "config": { "text": "Downpour alert for Bulla: {{ inputs.verdict }}" }
+      }
+    ],
+    "outputs": {
+      "alert": "{{ steps.send_alert }}"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/crm/v3/objects/contacts/c9" }, "status": 200, "body": { "id": "c9", "name": "Harbour Cafe" } }
+]

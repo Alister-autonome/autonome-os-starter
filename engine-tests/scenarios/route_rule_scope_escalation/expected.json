@@ -1,0 +1,85 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-09-27T09:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Overdue",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "chase",
+        "key": "rule:remind|ACME",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Remind ACME: 35 days",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-27T09:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Overdue",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "chase",
+        "key": "rule:escalate|ACME",
+        "record": true
+      }
+    },
+    {
+      "kind": "message",
+      "text": "Escalate ACME: 65 days",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "matched": {
+          "Over 30 days": 1
+        }
+      }
+    },
+    {
+      "outputs": {
+        "matched": {
+          "Over 60 days": 1
+        }
+      }
+    }
+  ]
+}

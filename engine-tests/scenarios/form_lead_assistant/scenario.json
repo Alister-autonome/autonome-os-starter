@@ -1,0 +1,48 @@
+{
+  "_why": "A website form fires a plan that hands the lead to an assistant. The step names the assistant, describes the situation from the form's answers, and names the fields it needs back; the assistant reads what it may and fills them (here the harness fills them). The plan then writes the contact into the CRM from those fields with an ordinary connected-app step -- the fixed engine does the write, the assistant only supplied judgment. Pins: the assistant is asked exactly once with the fields and act flag the step carries; a field the assistant fills is readable as steps.<id>.output.data.<name>; the CRM call is what reaches the provider; the assistant's proposal is data, and nothing else ran.",
+  "frozen_now": "2026-09-22T09:00:00",
+  "inputs": { "name": "Priya Nair", "company": "Harbourline Civil", "email": "priya@harbourline.example", "message": "We need help chasing overdue invoices across two entities." },
+  "workflow": {
+    "id": "wf_leadintake",
+    "name": "Website lead intake",
+    "version": "1.0.0",
+    "inputs": { "required": ["name", "company", "email"] },
+    "steps": [
+      {
+        "id": "assistant",
+        "type": "ask_assistant",
+        "name": "Ask the sales assistant to size up the lead",
+        "config": {
+          "agent_id": "agt_salesassistant",
+          "instruction": "A new lead came in from the website form. Name: {{ inputs.name }}. Company: {{ inputs.company }}. Email: {{ inputs.email }}. They wrote: {{ inputs.message }}. Find the company in the CRM if it is already there, work out its industry and size, and fill the fields.",
+          "fields": [
+            { "name": "existing_company_id", "description": "The CRM id of the company if it already exists, otherwise null" },
+            { "name": "industry", "description": "The industry in two or three words" },
+            { "name": "priority", "description": "high, medium or low, from the message and what you found" }
+          ],
+          "act": false
+        }
+      },
+      {
+        "id": "create_contact",
+        "type": "nango_proxy",
+        "name": "Create the contact in HubSpot",
+        "config": {
+          "integration_id": "hubspot",
+          "connection_id": "conn",
+          "method": "POST",
+          "path": "/crm/v3/objects/contacts",
+          "body": {
+            "properties": {
+              "email": "{{ inputs.email }}",
+              "firstname": "{{ inputs.name }}",
+              "company": "{{ inputs.company }}",
+              "industry": "{{ steps.assistant.output.data.industry }}",
+              "hs_lead_status": "{{ steps.assistant.output.data.priority }}"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

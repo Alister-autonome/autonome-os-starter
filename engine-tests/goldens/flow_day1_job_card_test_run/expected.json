@@ -1,0 +1,60 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "searchMessages",
+      "args": [
+        "work order",
+        {
+          "folder": "inbox"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "wo_1"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "wo_2"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "wo_3"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "wo_4"
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 604,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

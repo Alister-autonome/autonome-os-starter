@@ -1,0 +1,4 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 404, "body": { "message": "Location feed not found" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 200, "body": { "verdict": "ALERT: 30mm expected in the next hour" } }
+]

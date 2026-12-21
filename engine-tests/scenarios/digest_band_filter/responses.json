@@ -1,0 +1,13 @@
+[
+  {
+    "_why": "Two customers: one badly overdue (should appear), one barely (should not).",
+    "match": { "method": "GET", "path": "/proxy/Sale/Invoice" },
+    "status": 200,
+    "body": { "Items": [
+      { "UID": "i1", "Customer": { "Name": "Acmefleet Pty Ltd" }, "Terms": { "DueDate": "2026-03-01T00:00:00" }, "BalanceDueAmount": 900000.05 },
+      { "UID": "i2", "Customer": { "Name": "Acmefleet Pty Ltd" }, "Terms": { "DueDate": "2026-06-01T00:00:00" }, "BalanceDueAmount": 503899.00 },
+      { "UID": "i3", "Customer": { "Name": "Halden Earthworks" }, "Terms": { "DueDate": "2026-09-05T00:00:00" }, "BalanceDueAmount": 310.75 }
+    ] }
+  },
+  { "match": { "method": "POST", "path": "/proxy/v3/mg.workshop.example/messages" }, "repeatable": true, "status": 200, "body": { "id": "<q@mg>" } }
+]

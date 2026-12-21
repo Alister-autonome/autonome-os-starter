@@ -1,0 +1,48 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 316,
+      "json": true
+    },
+    {
+      "kind": "app_call",
+      "binding": "TRELLO",
+      "method": "createJobCard",
+      "args": [
+        {
+          "idList": "5f1e2d3c4b5a69788796a5b4",
+          "name": "[PO 48213] 20t excavator hire - Bayside Civil",
+          "desc": "Client: Bayside Civil Pty Ltd\nABN: 51824753556\nSite: 14 Quarry Road, Dandenong South VIC 3175\nScope: Dry hire of a 20 tonne excavator with operator for 3 days of earthworks and trenching. Delivery by float on Wednesday morning.\nSource: msg-2026-10-22-0042",
+          "due": "2026-10-28T07:00:00+11:00",
+          "dedupeKey": "trello:5f1e2d3c4b5a69788796a5b4:msg-2026-10-22-0042",
+          "checklist": {
+            "title": "Operations & Safety Checklist",
+            "items": [
+              "Confirm site access and gate code",
+              "Complete pre-start inspection",
+              "Check Dial Before You Dig plans",
+              "Arrange float delivery and traffic control",
+              "Collect signed delivery docket"
+            ]
+          },
+          "attachmentUrl": ""
+        }
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "card": {
+      "ok": true,
+      "method": "createJobCard",
+      "binding": "TRELLO"
+    }
+  }
+}

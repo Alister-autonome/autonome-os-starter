@@ -1,0 +1,74 @@
+{
+  "_why": "Batching is only for calls that are the same but for their rows. Here each person's row goes to their own office's tab -- the range is filled in from the record -- so the calls differ in more than the joined part and the engine sends one call per person exactly as before: three calls, in order, nothing joined, no \"batched\" on the loop.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example",
+        "tab": "Sydney"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example",
+        "tab": "Perth"
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example",
+        "tab": "Sydney"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_sheet_log_by_tab",
+    "name": "Log each person to their office's tab",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "dedupe_key": "{{ loop.item.email }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add their row",
+            "type": "nango_proxy",
+            "retry_policy": {
+              "max_attempts": 4,
+              "only_when_busy": true
+            },
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheets",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_log_0001/values/{{ loop.item.tab }}!A:B:append",
+              "query": {
+                "valueInputOption": "USER_ENTERED"
+              },
+              "body": {
+                "values": [
+                  [
+                    "{{ loop.item.name }}",
+                    "{{ loop.item.email }}"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "added": "{{ steps.each_person.output.count }}"
+    }
+  }
+}

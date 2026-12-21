@@ -1,0 +1,8 @@
+[
+  {
+    "_why": "The CRM accepts the new contact.",
+    "match": { "method": "POST", "path": "/proxy/crm/v3/objects/contacts" },
+    "status": 201,
+    "body": { "id": "501", "properties": { "email": "priya@harbourline.example" } }
+  }
+]

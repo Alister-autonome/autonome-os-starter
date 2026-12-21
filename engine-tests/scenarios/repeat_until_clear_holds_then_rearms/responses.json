@@ -1,0 +1,6 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 200, "body": { "verdict": "ALERT: 32mm expected in the next hour" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 200, "body": { "verdict": "ALERT: 28mm expected in the next hour" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 200, "body": { "verdict": "\n  CLEAR -- the rain has eased, no ALERT needed" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/rain" }, "status": 200, "body": { "verdict": "ALERT: a second band, 40mm expected" } }
+]

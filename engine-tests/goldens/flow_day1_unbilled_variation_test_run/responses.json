@@ -1,0 +1,45 @@
+[
+  {
+    "_why": "Three inbox emails.",
+    "match": {
+      "method": "LISTMESSAGES",
+      "path": "/app/MAILBOX/listMessages"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "v_1",
+          "subject": "Can you also add item 1?"
+        },
+        {
+          "id": "v_2",
+          "subject": "Can you also add item 2?"
+        },
+        {
+          "id": "v_3",
+          "subject": "Can you also add item 3?"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "Xero's sales invoices.",
+    "match": {
+      "method": "READ",
+      "path": "/app/XERO/read"
+    },
+    "body": {
+      "result": {
+        "Invoices": [
+          {
+            "InvoiceNumber": "INV-0091",
+            "Contact": {
+              "Name": "Harbour Cafe"
+            },
+            "Total": 4400
+          }
+        ]
+      }
+    }
+  }
+]

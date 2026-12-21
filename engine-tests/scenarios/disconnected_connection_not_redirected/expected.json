@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "This company hasn't connected MYOB yet, so this step has nothing to read or write through. Connect it under Integrations, then run this again.",
+      "failed_step": "raise_invoice",
+      "failed_step_name": "Raise the invoice in MYOB"
+    }
+  ],
+  "refused_with": "StepError: This company hasn't connected MYOB yet, so this step has nothing to read or write through. Connect it under Integrations, then run this again."
+}

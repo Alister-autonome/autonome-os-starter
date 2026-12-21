@@ -1,0 +1,26 @@
+{
+  "_why": "Two digests over a quiet day. The first keeps the default and sends its 'Nothing overdue today.' line, as every plan always has. The second is set send_when_empty: false and is skipped, with the reason on its output. Pins: only one email reaches the provider.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_quiet_day",
+    "name": "Overdue digest",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "always_send",
+        "name": "Email the overdue list every day",
+        "type": "send_email",
+        "config": { "integration_id": "mailgun", "connection_id": "conn_mg", "domain": "mg.example.com", "to": "accounts@example.com", "subject": "Overdue today", "html": "<p>Overdue:</p>[[digest]]", "digest": { "input": [], "fields": [ { "label": "Client", "path": "name" } ], "empty_text": "Nothing overdue today." } }
+      },
+      {
+        "id": "only_when_something",
+        "name": "Email the boss only when something is overdue",
+        "type": "send_email",
+        "config": { "integration_id": "mailgun", "connection_id": "conn_mg", "domain": "mg.example.com", "to": "boss@example.com", "subject": "Overdue today", "html": "<p>Overdue:</p>[[digest]]", "send_when_empty": false, "digest": { "input": [], "fields": [ { "label": "Client", "path": "name" } ] } }
+      }
+    ],
+    "outputs": { "skipped": "{{ steps.only_when_something.output }}" }
+  }
+}

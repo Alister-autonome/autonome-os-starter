@@ -1,0 +1,61 @@
+{
+  "_why": "A TEST of a loop that spends AI credit on every record (here a read_file per photo) goes through only the first three unless the person ticks \"Read every file in this test\": the Test tab sends test_item_cap 3. The loop records limited {used: 3, of: 5, reason: test_cap}, which the test view says as \"Read 3 of 5 -- a test reads the first 3 so it's quick and cheap\". The listing (a plain read) and the rows step are unaffected, and a real run ignores the cap.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": true,
+  "test_item_cap": 3,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_cards_test_cap",
+    "name": "Read the cards",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "'folder_cards_0001' in parents"
+          }
+        }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card.",
+              "columns": [
+                "name",
+                "email"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "read": "{{ steps.each_card.output.count }}",
+      "limited": "{{ steps.each_card.output.limited }}"
+    }
+  }
+}

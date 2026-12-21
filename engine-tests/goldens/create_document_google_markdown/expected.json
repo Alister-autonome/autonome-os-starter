@@ -1,0 +1,39 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 85
+    },
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Weekly update 2026-10-05",
+      "folder": "1AbCdEfGhIjKlMnOp",
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": 27,
+      "content_head": "(a model would answer here)",
+      "also_pdf": true
+    },
+    {
+      "kind": "message",
+      "text": "This week's update is ready: https://docs.google.com/document/d/doc_uiib0j/edit",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "doc_url": "https://docs.google.com/document/d/doc_uiib0j/edit",
+    "pdf": "https://docs.google.com/document/d/doc_uiib0j/export?format=pdf",
+    "title": "Weekly update 2026-10-05"
+  }
+}

@@ -1,0 +1,105 @@
+[
+  {
+    "_why": "Three unread client emails.",
+    "match": {
+      "method": "LISTMESSAGES",
+      "path": "/app/MAILBOX/listMessages"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "m_1",
+          "subject": "Client question 1",
+          "from": "client1@example.com"
+        },
+        {
+          "id": "m_2",
+          "subject": "Client question 2",
+          "from": "client2@example.com"
+        },
+        {
+          "id": "m_3",
+          "subject": "Client question 3",
+          "from": "client3@example.com"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "One overdue invoice.",
+    "match": {
+      "method": "READ",
+      "path": "/app/MYOB/read"
+    },
+    "body": {
+      "result": {
+        "Items": [
+          {
+            "Number": "00042",
+            "BalanceDueAmount": 2200,
+            "DueDate": "2026-10-20T00:00:00",
+            "Customer": {
+              "Name": "Harbour Cafe"
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "One meeting today.",
+    "match": {
+      "method": "LISTEVENTS",
+      "path": "/app/GOOGLE_CALENDAR/listEvents"
+    },
+    "body": {
+      "result": [
+        {
+          "summary": "Site visit, Brunswick",
+          "start": "2026-10-30T09:30:00+11:00"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "The jobs list.",
+    "match": {
+      "method": "READLIST",
+      "path": "/app/BOARD/readList"
+    },
+    "body": {
+      "result": {
+        "list": "jobs",
+        "available": true,
+        "count": 2,
+        "items": [
+          {
+            "title": "WO-201"
+          },
+          {
+            "title": "WO-202"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "The invoices list.",
+    "match": {
+      "method": "READLIST",
+      "path": "/app/BOARD/readList"
+    },
+    "body": {
+      "result": {
+        "list": "invoices",
+        "available": true,
+        "count": 1,
+        "items": [
+          {
+            "title": "Northside Plumbing INV-101"
+          }
+        ]
+      }
+    }
+  }
+]

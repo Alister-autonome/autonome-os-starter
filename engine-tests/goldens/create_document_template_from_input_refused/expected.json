@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "create_document's \"template\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive is copied. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.<field> }}).",
+      "failed_step": "make_file",
+      "failed_step_name": "Copy the chosen template"
+    }
+  ],
+  "refused_with": "StepError: create_document's \"template\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive is copied. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.<field> }})."
+}

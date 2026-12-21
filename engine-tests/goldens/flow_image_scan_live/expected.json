@@ -1,0 +1,264 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-30T09:00:00+00:00"
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "list",
+      "args": []
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r1",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r2",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r3",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r4",
+        "record": true
+      }
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "readFileText",
+      "args": [
+        "photo_r1",
+        {
+          "maxChars": 4000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "readFileText",
+      "args": [
+        "photo_r2",
+        {
+          "maxChars": 4000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "readFileText",
+      "args": [
+        "photo_r3",
+        {
+          "maxChars": 4000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "readFileText",
+      "args": [
+        "photo_r4",
+        {
+          "maxChars": 4000
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r5",
+        "record": true
+      }
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "readFileText",
+      "args": [
+        "photo_r5",
+        {
+          "maxChars": 4000
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 94,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 87,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 114,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 83,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 85,
+      "json": true
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_SHEET",
+      "method": "updateSpreadsheet",
+      "args": [
+        [
+          {
+            "op": "writeCells",
+            "range": "Receipts!A2",
+            "values": [
+              [
+                "2026-10-28",
+                "Bunnings Warehouse",
+                86.9,
+                7.9
+              ],
+              [
+                "2026-10-27",
+                "Officeworks",
+                44,
+                4
+              ],
+              [
+                "2026-10-26",
+                "Caltex",
+                110,
+                10
+              ],
+              [
+                "2026-10-25",
+                "Australia Post",
+                22,
+                2
+              ],
+              [
+                "2026-10-24",
+                "JB Hi-Fi",
+                330,
+                30
+              ]
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-30T10:00:00+00:00"
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_DRIVE_FOLDER",
+      "method": "list",
+      "args": []
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r1",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r2",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r3",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r4",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "photo_r5",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null,
+      "quiet": true
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "read": 5,
+        "rows": 5,
+        "write": {
+          "ok": true,
+          "method": "updateSpreadsheet",
+          "binding": "GOOGLE_SHEET"
+        }
+      }
+    },
+    {
+      "outputs": {
+        "read": 5,
+        "rows": 0,
+        "write": null
+      }
+    }
+  ]
+}

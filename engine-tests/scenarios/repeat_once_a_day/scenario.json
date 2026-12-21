@@ -1,0 +1,31 @@
+{
+  "_why": "\"repeat\": \"once_a_day\" on a plan that runs often: at most one alert per calendar day in the run's time zone while the condition holds. Run 1 (Thursday 9am Melbourne) claims hold|send_alert|2026-10-01 and sends; run 2 (Thursday 3pm) finds that key and skips with reason waiting_until_tomorrow; run 3 (Thursday 4pm, CLEAR) is skipped by its condition and makes no call at all -- once_a_day is a count of days, so a clear spell doesn't re-arm it; run 4 (Friday 9am) claims Friday's key and sends again.",
+  "frozen_now": "2026-09-30T23:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-09-30T23:00:00", "inputs": { "verdict": "ALERT: storms this afternoon" } },
+    { "frozen_now": "2026-10-01T05:00:00", "inputs": { "verdict": "ALERT: storms this afternoon" } },
+    { "frozen_now": "2026-10-01T06:00:00", "inputs": { "verdict": "CLEAR" } },
+    { "frozen_now": "2026-10-01T23:00:00", "inputs": { "verdict": "ALERT: more storms today" } }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_storm_daily",
+    "name": "Storm warning, once a day",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict"] },
+    "steps": [
+      {
+        "id": "send_alert",
+        "name": "Tell the team about storms",
+        "type": "send_message",
+        "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "once_a_day",
+        "config": { "text": "Storm warning: {{ inputs.verdict }}" }
+      }
+    ],
+    "outputs": {
+      "alert": "{{ steps.send_alert }}"
+    }
+  }
+}

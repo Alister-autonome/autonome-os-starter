@@ -1,0 +1,17 @@
+{
+  "_why": "The hold's claim can't be confirmed: the app answers the duplicate check with a 503. The claim may still have landed with only its answer lost, and a hold nobody knows was set would miss the next alert -- so the engine gives it back (best-effort) and fails the step with a sentence (carry on without it, so the record is visible). Nothing is sent: a broken check never quietly lets the alert go out.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "dedupe_fail": ["hold|send_alert"],
+  "inputs": { "verdict": "ALERT: 32mm" },
+  "workflow": {
+    "id": "wf_bulla_claim_down",
+    "name": "Bulla downpour alert",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict"] },
+    "steps": [
+      { "id": "send_alert", "name": "Tell the team a downpour is coming", "type": "send_message", "on_failure": "continue", "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" }, "repeat": "until_clear", "config": { "text": "Downpour alert for Bulla: {{ inputs.verdict }}" } }
+    ],
+    "outputs": { "alert": "{{ steps.send_alert }}" }
+  }
+}

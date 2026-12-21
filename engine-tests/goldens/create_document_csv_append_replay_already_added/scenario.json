@@ -1,0 +1,51 @@
+{
+  "_why": "A run repeated after its write went through but its answer was lost (a replayed step, a retry) must not add the same rows twice, even with no dedupe column: the file already ENDS with exactly the rows that would be added, cell for cell as they would be written, so nothing is written and the output says these rows were already added.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_replay",
+    "name": "Contacts, replayed",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}",
+      "note": "{{ steps.add_rows.output.note }}"
+    }
+  }
+}

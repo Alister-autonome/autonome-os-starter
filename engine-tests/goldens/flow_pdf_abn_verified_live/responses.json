@@ -1,0 +1,125 @@
+[
+  {
+    "_why": "Company Files holds two PDFs and a photo.",
+    "match": {
+      "method": "LIST",
+      "path": "/app/FILES/list"
+    },
+    "body": {
+      "result": {
+        "ok": true,
+        "files": [
+          {
+            "id": "f_111111111111111111111111",
+            "name": "INV-101.pdf",
+            "type": "application/pdf",
+            "size": 52000,
+            "space": "company"
+          },
+          {
+            "id": "f_333333333333333333333333",
+            "name": "site photo.jpg",
+            "type": "image/jpeg",
+            "size": 900000,
+            "space": "company"
+          },
+          {
+            "id": "f_222222222222222222222222",
+            "name": "E-77.pdf",
+            "type": "application/pdf",
+            "size": 31000,
+            "space": "company"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "The first PDF's words, read from its own text layer.",
+    "match": {
+      "method": "READTEXT",
+      "path": "/app/PDF/readText"
+    },
+    "body": {
+      "result": {
+        "ok": true,
+        "fileId": "f_111111111111111111111111",
+        "name": "INV-101.pdf",
+        "pages": 1,
+        "text": "TAX INVOICE INV-101 Northside Plumbing ABN 51 824 753 556 Total $1,320.00 GST $120.00",
+        "truncated": false,
+        "abns": [
+          "51824753556"
+        ]
+      }
+    }
+  },
+  {
+    "_why": "The second PDF's words.",
+    "match": {
+      "method": "READTEXT",
+      "path": "/app/PDF/readText"
+    },
+    "body": {
+      "result": {
+        "ok": true,
+        "fileId": "f_222222222222222222222222",
+        "name": "E-77.pdf",
+        "pages": 1,
+        "text": "TAX INVOICE E-77 Old Mate Electrical ABN 53 004 085 616 Total $440.00 GST $40.00",
+        "truncated": false,
+        "abns": [
+          "53004085616"
+        ]
+      }
+    }
+  },
+  {
+    "_why": "The Register: the first supplier is active and registered for GST.",
+    "match": {
+      "method": "VERIFYSUPPLIER",
+      "path": "/app/ABR/verifySupplier"
+    },
+    "body": {
+      "result": {
+        "abn": "51824753556",
+        "entityName": "NORTHSIDE PLUMBING PTY LTD",
+        "verified": true,
+        "gstRegistered": true,
+        "summary": "Active, registered for GST, name matches."
+      }
+    }
+  },
+  {
+    "_why": "The Register: the second ABN has been cancelled, so it is held.",
+    "match": {
+      "method": "VERIFYSUPPLIER",
+      "path": "/app/ABR/verifySupplier"
+    },
+    "body": {
+      "result": {
+        "abn": "53004085616",
+        "entityName": "OLD MATE ELECTRICAL",
+        "verified": false,
+        "gstRegistered": false,
+        "summary": "Cancelled ABN; hold for manual review."
+      }
+    }
+  },
+  {
+    "_why": "The PDF block stamps the verified PDF: a new file in the Gadget's own files.",
+    "match": {
+      "method": "STAMPABNVERIFIED",
+      "path": "/app/PDF/stampAbnVerified"
+    },
+    "body": {
+      "result": {
+        "ok": true,
+        "saved": true,
+        "fileId": "f_999999999999999999999999",
+        "name": "INV-101 (ABN verified).pdf",
+        "pages": 1
+      }
+    }
+  }
+]

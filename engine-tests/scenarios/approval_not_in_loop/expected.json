@@ -1,0 +1,22 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Invoice",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: An approval step can't sit inside a 'for each' loop -- a loop's progress isn't recorded per item, so the run couldn't carry on from where it stopped without repeating work it had already done. Put the approval before or after the loop.",
+      "failed_step": "each",
+      "failed_step_name": "each"
+    }
+  ],
+  "refused_with": "StepError: item 1: An approval step can't sit inside a 'for each' loop -- a loop's progress isn't recorded per item, so the run couldn't carry on from where it stopped without repeating work it had already done. Put the approval before or after the loop."
+}

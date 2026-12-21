@@ -1,0 +1,53 @@
+{
+  "_why": "A target taken from a connected app's read is fine only when that read isn't itself chosen by the run's inputs: here the GET's own path is /drive/v3/files/{{ inputs.fid }}, so a form could pick any file and the append would write into it. The engine refuses the append before anything is written (the validator refuses the plan at save).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "fid": "1SomeoneElsesPrivateCsv",
+    "people": [
+      {
+        "name": "Eve",
+        "email": "eve@x.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_steered",
+    "name": "CSV from a steered read",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "fid",
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "g",
+        "name": "Look up the file",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files/{{ inputs.fid }}"
+        }
+      },
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "{{ steps.g.output.body.id }}",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "custom_script must name a worker this app deployed (cs_ followed by 14 characters) -- this one names None",
+      "failed_step": "run",
+      "failed_step_name": "run"
+    }
+  ],
+  "refused_with": "StepError: custom_script must name a worker this app deployed (cs_ followed by 14 characters) -- this one names None"
+}

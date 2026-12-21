@@ -1,0 +1,79 @@
+{
+  "_why": "A retry_policy on a WRITE used to retry any failure, so a create that landed but answered 500, or timed out after it went through, was sent again: a duplicate contact. With \"only_when_busy\": true the step is tried again only when the app said it was busy -- a 429, or a 503 that says when to come back (Retry-After) -- because then nothing was written. Record 1's 500, record 4's timeout and record 5's plain 503 are NOT retried (one call each, the record fails and the loop skips it); record 2's 429 waits 10 seconds and is retried, record 3's 503 with Retry-After 5 waits the step's own 10 seconds and is retried. (Recorded first against single-row Google Sheets appends; since engine 2026.10.06.5 a loop of those is sent as one call -- loop_sheet_appends_batched -- so this golden now loops over HubSpot creates, which are never batched, to keep pinning what happens to each record's own call.)",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "record_waits": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example"
+      },
+      {
+        "name": "Dee Ng",
+        "email": "dee@delta.example"
+      },
+      {
+        "name": "Eve Ho",
+        "email": "eve@echo.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_sheet_log_busy_retry",
+    "name": "Add each person to HubSpot",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "max_per_second": 1,
+          "on_item_failure": "skip",
+          "dedupe_key": "{{ loop.item.email }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add them as a contact",
+            "type": "nango_proxy",
+            "retry_policy": {
+              "max_attempts": 4,
+              "backoff_ms": 10000,
+              "only_when_busy": true
+            },
+            "config": {
+              "integration_id": "hubspot",
+              "connection_id": "conn_hubspot",
+              "method": "POST",
+              "path": "/crm/v3/objects/contacts",
+              "body": {
+                "properties": {
+                  "firstname": "{{ loop.item.name }}",
+                  "email": "{{ loop.item.email }}"
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "added": "{{ steps.each_person.output.succeeded }}",
+      "failed": "{{ steps.each_person.output.failed }}"
+    }
+  }
+}

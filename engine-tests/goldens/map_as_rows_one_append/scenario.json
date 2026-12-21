@@ -1,0 +1,75 @@
+{
+  "_why": "Contacts read from business cards went into a Google Sheet one row at a time: a for_each of single-row values:append calls. Google allows about 60 writes a minute per person, so a batch of 66 failed at row 66 with rows 1-65 written and the step after never ran. Now the rows are built by a map's \"as_rows\" (after \"flatten\" and \"keep\", in one step) and go in ONE append: the whole-value reference fills \"values\" with the list of lists itself, numbers kept, a cell a spreadsheet would read as a formula (and a \"+61 ...\" phone number) given the apostrophe Sheets hides. The second run finds every file already read (the reading loop's dedupe_key), so the map has no rows and the append's condition makes no call at all.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "runs": [ {}, { "frozen_now": "2026-10-06T09:15:00" } ],
+  "workflow": {
+    "id": "wf_cards_to_sheet",
+    "name": "Business cards into the contacts sheet",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos in the cards folder",
+        "type": "nango_proxy",
+        "config": { "integration_id": "google-drive", "connection_id": "conn_drive", "method": "GET", "path": "/drive/v3/files", "query": { "q": "'folder_cards_0001' in parents and trashed = false" } }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card.",
+              "columns": ["name", "company", "email", "phone"],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "rows",
+        "name": "Make every card's contacts into sheet rows",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true,
+          "keep": { "file_name": "file_name" },
+          "as_rows": ["name", "company", "phone", "email", "file_name"]
+        }
+      },
+      {
+        "id": "add_rows",
+        "name": "Add all the rows to the contacts sheet",
+        "type": "nango_proxy",
+        "condition": { "field": "steps.rows.output.count", "operator": "gt", "value": 0 },
+        "retry_policy": { "max_attempts": 4, "only_when_busy": true },
+        "config": {
+          "integration_id": "google-sheet",
+          "connection_id": "conn_sheets",
+          "method": "POST",
+          "path": "/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:E:append",
+          "query": { "valueInputOption": "USER_ENTERED" },
+          "body": { "values": "{{ steps.rows.output.items }}" }
+        }
+      }
+    ],
+    "outputs": {
+      "rows": "{{ steps.rows.output.count }}",
+      "added": "{{ steps.add_rows.output.body.updates.updatedRows }}"
+    }
+  }
+}

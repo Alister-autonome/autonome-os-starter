@@ -1,0 +1,40 @@
+{
+  "_why": "An approval step inside a 'for each' can't be resumed safely -- a loop's progress isn't recorded per item -- so the engine refuses it with a sentence naming the fix, instead of pausing in a way that would repeat completed iterations on resume. The validator refuses the same shape at save time; this pins the engine's half of that promise, and that the refusal is reported as this step's failure (the run report says failed) rather than as a pause.",
+  "frozen_now": "2026-09-18T09:00:00",
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_badapproval",
+    "name": "Approval in a loop",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "each",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.fetch.output.body.Items }}",
+          "step": {
+            "id": "ask",
+            "type": "await_approval",
+            "config": {
+              "prompt": "Send this one?"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

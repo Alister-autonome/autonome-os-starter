@@ -1,0 +1,29 @@
+{
+  "_why": "A plan still pointing at a template the drafter wrote and nobody has created ('draft-template:t1') runs nowhere: every save refuses it, and the engine refuses it too, with the same sentence.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_draft_template",
+    "name": "Project files",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "make_file",
+        "name": "Make the project file",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Project file",
+          "template": "draft-template:t1",
+          "replacements": {
+            "client_name": "Acme"
+          }
+        }
+      }
+    ]
+  },
+  "expect_refusal": true
+}

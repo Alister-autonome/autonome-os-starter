@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: read_file's \"file\" comes from the run's inputs, so what a run is sent could choose which file in somebody's Drive is read. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here.",
+      "failed_step": "each",
+      "failed_step_name": "Read each listed file"
+    }
+  ],
+  "refused_with": "StepError: item 1: read_file's \"file\" comes from the run's inputs, so what a run is sent could choose which file in somebody's Drive is read. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here."
+}

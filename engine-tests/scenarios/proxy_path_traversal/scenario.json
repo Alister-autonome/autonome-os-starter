@@ -1,0 +1,20 @@
+{
+  "_why": "A nango_proxy path that climbs out of the provider's API lands on Nango's own admin API, called with the instance secret key. The engine must refuse it before any request is built -- and must do so on the RESOLVED path, so a template can't smuggle one in.",
+  "frozen_now": "2026-09-18T09:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": { "sneaky": "/../connection/conn_123" },
+  "workflow": {
+    "id": "wf_traversal",
+    "name": "Proxy path traversal is refused",
+    "version": "1.0.0",
+    "inputs": { "required": ["sneaky"] },
+    "steps": [
+      {
+        "id": "fetch",
+        "type": "nango_proxy",
+        "config": { "integration_id": "myob", "connection_id": "conn_abc", "method": "GET", "path": "{{ inputs.sneaky }}" }
+      }
+    ]
+  }
+}

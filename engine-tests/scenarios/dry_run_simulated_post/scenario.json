@@ -1,0 +1,22 @@
+{
+  "_why": "A test run of a plan that creates a record. The write is not sent, and its output used to be a bare 200 that nobody's app ever answered, which the test view showed as if it had worked. Pins: the output says simulated, with the method and the resolved path, so the test view can say 'this would send POST to HubSpot'; the GET before it still runs for real.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_simulated",
+    "name": "Create a deal",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "find", "name": "Find the contact", "type": "nango_proxy", "config": { "integration_id": "hubspot", "connection_id": "conn_hs", "method": "GET", "path": "/crm/v3/objects/contacts/c9" } },
+      { "id": "create", "name": "Create the deal", "type": "nango_proxy", "config": { "integration_id": "hubspot", "connection_id": "conn_hs", "method": "POST", "path": "/crm/v3/objects/deals", "body": { "properties": { "dealname": "{{ steps.find.output.body.name }}" } } } }
+    ],
+    "outputs": {
+      "simulated": "{{ steps.create.output.simulated }}",
+      "method": "{{ steps.create.output.method }}",
+      "path": "{{ steps.create.output.path }}",
+      "status": "{{ steps.create.output.status }}"
+    }
+  }
+}

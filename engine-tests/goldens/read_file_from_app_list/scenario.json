@@ -1,0 +1,55 @@
+{
+  "_why": "Autonome OS: the files a Read a file step reads come from a Gadget app step that lists them (an app_call read), followed through the loop over that list. Each file is read through the host (the OS's own Drive or OneDrive gatekeeper), once per file thanks to the loop's duplicate key, and the rows come back held to the columns asked for. The step names its Gadget binding and no connection: the host picks the plan owner's own account.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_receipts",
+    "name": "Read the receipts",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "files",
+        "name": "List the receipts in OneDrive",
+        "type": "app_call",
+        "config": {
+          "binding": "ONEDRIVE",
+          "method": "listFiles",
+          "args": [
+            {
+              "folder": "Receipts"
+            }
+          ]
+        }
+      },
+      {
+        "id": "each",
+        "name": "Read each receipt",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.files.output.result }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read",
+            "name": "Read the supplier and total",
+            "type": "read_file",
+            "config": {
+              "app": "microsoft",
+              "integration_id": "ONEDRIVE",
+              "file": "{{ loop.item.id }}",
+              "instructions": "The supplier and the total.",
+              "columns": [
+                "name",
+                "company"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "count": "{{ steps.each.output.count }}"
+    }
+  }
+}

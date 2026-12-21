@@ -1,0 +1,47 @@
+{
+  "_why": "Autonome OS: a drafted Make a document step names the Gadget's OneDrive binding as integration_id and no connection: the engine passes an empty connection and the host picks the plan owner's own account (never somebody else's). The document's link is what the next step sends on.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_drafted_doc",
+    "name": "Weekly summary document",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the weekly summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write this week's summary in Markdown."
+        }
+      },
+      {
+        "id": "doc",
+        "name": "Make the summary Word document",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "ONEDRIVE",
+          "title": "Weekly summary {{ today_start_date }}",
+          "content": "{{ steps.write.output.text }}"
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the link to the team",
+        "type": "send_email",
+        "config": {
+          "sender": "company",
+          "to": "team@ourco.example",
+          "subject": "Weekly summary",
+          "html": "<p>It's here: {{ steps.doc.output.url }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "url": "{{ steps.doc.output.url }}",
+      "sent": "{{ steps.mail.output.sent }}"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "read_file's \"file\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive is read. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.id }}).",
+      "failed_step": "read_named",
+      "failed_step_name": "Read the business card"
+    }
+  ],
+  "refused_with": "StepError: read_file's \"file\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive is read. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.id }})."
+}

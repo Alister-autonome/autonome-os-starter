@@ -1,0 +1,58 @@
+{
+  "_why": "Make a document as a CSV file: rows from an earlier step (here the run's own records) saved to Google Drive as a real .csv, never converted. The app writes it with a UTF-8 BOM (so Excel shows José, not mojibake), CRLF records, and RFC 4180 quoting of a comma, a double quote and a line break; columns are the ones named, in order, and a field a record lacks is empty.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "company": "Acme Pty Ltd",
+        "email": "ann@acme.example",
+        "note": "Met at the expo, \"keen\""
+      },
+      {
+        "name": "José Núñez",
+        "company": "Birch, Co & Sons",
+        "email": "jose@birch.example",
+        "note": "line one\nline two"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv",
+    "name": "Save people as a CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "save_csv",
+        "name": "Save them as a CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "People {{ today_start_date }}",
+          "format": "csv",
+          "rows": "{{ inputs.people }}",
+          "columns": [
+            "name",
+            "company",
+            "email",
+            "phone",
+            "note"
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "url": "{{ steps.save_csv.output.url }}",
+      "rows": "{{ steps.save_csv.output.rows }}",
+      "format": "{{ steps.save_csv.output.format }}"
+    }
+  }
+}

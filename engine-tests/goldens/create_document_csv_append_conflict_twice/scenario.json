@@ -1,0 +1,41 @@
+{
+  "_why": "When the file changes under the step twice in a row -- the first time seen by reading the eTag again just before writing (nothing is PUT), the second by OneDrive's 412 on the If-Match -- nothing is added and nobody's rows are overwritten: the step fails with a sentence saying so, and running it again is safe (a loop's duplicate key is given back, so the next run tries those rows again).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_conflict",
+    "name": "Contacts in a busy library",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "format": "csv",
+          "mode": "append",
+          "target": "01CSVITEMID0001",
+          "drive_id": "b!LibraryDriveId123",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "microsoft",
+      "integration_id": "one-drive",
+      "connection_id": "conn_onedrive",
+      "format": "csv",
+      "mode": "append",
+      "target": "/Contacts/contacts.csv",
+      "drive_id": null,
+      "columns": [
+        "name",
+        "email",
+        "phone"
+      ],
+      "dedupe_column": null,
+      "rows": 1
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/root:/Contacts/contacts.csv",
+      "query": {
+        "$select": "id,name,size,file,folder,eTag,webUrl"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001/content",
+      "query": null
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001",
+      "query": {
+        "$select": "id,eTag"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "PUT",
+      "path": "/proxy/v1.0/me/drive/items/01CSVITEMID0001/content",
+      "query": null,
+      "if_match": "\"{9A1B2C3D-0000-4000-8000-000000000001},4\"",
+      "content_type": "text/csv; charset=UTF-8",
+      "body_text": "name,email,phone,source\nAnn Lee,ann@acme.example,+61 400 000 001,expo\nBob Chan,bob@birch.example,(03) 9000 1234,\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "appended": 1,
+    "skipped": 0,
+    "rows_total": 2,
+    "written": true,
+    "url": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+  }
+}

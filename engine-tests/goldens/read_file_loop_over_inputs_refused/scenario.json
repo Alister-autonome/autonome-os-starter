@@ -1,0 +1,46 @@
+{
+  "_why": "Rule 5 can't be walked round through a loop: a for_each over the run's own inputs, carrying a read_file whose file is {{ loop.item.id }}, would let a webhook or a form choose which file in somebody's Drive is read. The file's value is traced back through the loop's input to {{ inputs.files }} on the plan as written, and the carried step is refused before anything is filled in or the app asked -- the same rule the validator applies at save (file-provenance.ts).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "files": [
+      {
+        "id": "card_ann_0001"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_loop_inputs",
+    "name": "Read whatever files the form lists",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "files"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each",
+        "name": "Read each listed file",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.files }}",
+          "step": {
+            "id": "read_one",
+            "name": "Read one file",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "Everything written in it.",
+              "output": "text"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

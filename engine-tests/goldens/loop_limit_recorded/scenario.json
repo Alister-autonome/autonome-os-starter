@@ -1,0 +1,89 @@
+{
+  "_why": "\"Run for real, once\" with \"Limit to one item\" ticked sends for_each_limit: 1, which caps EVERY loop -- the one that writes included, since the box exists to touch just one real thing. A real person's plan appended 1 of 39 contacts to a sheet this way, nothing on screen said a loop was cut, and the plan looked broken. Each loop the limit cut now records it on its own output -- limited: {used, of} -- so the test view and the run's detail can say \"Only the first of 3 was used\". Exactly one row is appended and one rule step runs; the plan's outputs read both records back.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "for_each_limit": 1,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_contacts_to_sheet",
+    "name": "Contacts to the sheet",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_contacts",
+        "name": "List the new contacts",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "hubspot",
+          "connection_id": "conn_hubspot",
+          "method": "GET",
+          "path": "/crm/v3/objects/contacts"
+        }
+      },
+      {
+        "id": "append_each",
+        "name": "Add each contact to the sheet",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_contacts.output.body.results }}",
+          "step": {
+            "id": "append_row",
+            "name": "Add the contact as a row",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheet",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_0001/values/Contacts!A1:append",
+              "query": {
+                "valueInputOption": "RAW"
+              },
+              "body": {
+                "values": [
+                  [
+                    "{{ loop.item.name }}",
+                    "{{ loop.item.email }}"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "sort_by_source",
+        "name": "Thank the partners who sent them",
+        "type": "route",
+        "config": {
+          "input": "{{ steps.list_contacts.output.body.results }}",
+          "rules": [
+            {
+              "label": "From a partner",
+              "when": {
+                "field": "source",
+                "operator": "eq",
+                "value": "partner"
+              },
+              "step": {
+                "id": "thank_partner",
+                "name": "Tell the team",
+                "type": "send_message",
+                "config": {
+                  "text": "{{ loop.item.name }} came from a partner."
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.append_each.output.count }}",
+      "appended_limit": "{{ steps.append_each.output.limited }}",
+      "routed_limit": "{{ steps.sort_by_source.output.limited }}"
+    }
+  }
+}

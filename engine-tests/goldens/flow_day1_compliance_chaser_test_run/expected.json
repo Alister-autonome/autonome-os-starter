@@ -1,0 +1,25 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "readFile",
+      "args": [
+        "file_tracker"
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 261,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

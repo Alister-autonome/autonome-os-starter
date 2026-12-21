@@ -1,0 +1,44 @@
+{
+  "engine_version": "2026.10.01.1",
+  "calls": [
+    {
+      "kind": "message",
+      "text": "contains matched: CLEAR -- no ALERT needed",
+      "title": null
+    },
+    {
+      "kind": "message",
+      "text": "padded matched",
+      "title": null
+    },
+    {
+      "kind": "message",
+      "text": "Rain alert at Bulla",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "contains": "success",
+    "starts_with": "skipped",
+    "padded": "success",
+    "kept": [
+      {
+        "site": "Bulla",
+        "summary": "ALERT: 40mm"
+      },
+      {
+        "site": "Tullamarine",
+        "summary": "  ALERT: 25mm"
+      }
+    ],
+    "routed": {
+      "Alert": 1
+    },
+    "unmatched": 1
+  }
+}

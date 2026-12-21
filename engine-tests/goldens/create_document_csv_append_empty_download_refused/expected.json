@@ -1,0 +1,45 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "format": "csv",
+      "mode": "append",
+      "target": "1CsvContactsFileAbc",
+      "drive_id": null,
+      "columns": null,
+      "dedupe_column": null,
+      "rows": 1
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,name,mimeType,size,version,webViewLink,trashed",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "alt": "media",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Google Drive sent 0 bytes of a 240-byte CSV file, so nothing was added and the file is left as it was. Run this again.",
+      "failed_step": "add_rows",
+      "failed_step_name": "Add them to the contacts CSV"
+    }
+  ],
+  "refused_with": "StepError: Google Drive sent 0 bytes of a 240-byte CSV file, so nothing was added and the file is left as it was. Run this again."
+}

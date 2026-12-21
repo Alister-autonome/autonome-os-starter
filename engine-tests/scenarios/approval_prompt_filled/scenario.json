@@ -1,0 +1,68 @@
+{
+  "_why": "An approval's question is what the person deciding reads, and the drafter is told to put the numbers in it with {{ }}. The engine used to send the prompt as written, so the approver saw 'Send reminders to {{ steps.overdue.output.count }} customers?' -- braces, no number. This pins that the prompt is filled in from the run so far before the pause is reported (2 of the 3 invoices are overdue), that it is plain text (the ampersand in the customer's name is not HTML-escaped), and that nothing after the approval runs: the email step makes no call.",
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_approval_prompt",
+    "name": "Overdue reminders, with a check first",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "name": "Fetch open invoices from MYOB",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "derive_overdue_days",
+        "name": "Work out days overdue",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "fields": [
+            { "name": "days_overdue", "days_since": "Terms.DueDate" },
+            { "name": "customer", "copy": "Customer.Name" }
+          ]
+        }
+      },
+      {
+        "id": "overdue",
+        "name": "Keep invoices more than 30 days overdue",
+        "type": "filter",
+        "config": {
+          "input": "{{ steps.derive_overdue_days.output.items }}",
+          "condition": { "field": "days_overdue", "operator": "gt", "value": 30 }
+        }
+      },
+      {
+        "id": "check_first",
+        "name": "Ask before sending reminders",
+        "type": "await_approval",
+        "config": {
+          "prompt": "Send reminders to {{ steps.overdue.output.count }} customers? The first is {{ steps.overdue.output.items.0.customer }}."
+        }
+      },
+      {
+        "id": "send_reminders",
+        "name": "Email accounts the overdue list",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn-mg",
+          "domain": "mg.workshop.example",
+          "to": "accounts@example.com",
+          "subject": "Overdue reminders",
+          "html": "<p>{{ steps.overdue.output.count }} customers are overdue.</p>"
+        }
+      }
+    ]
+  }
+}

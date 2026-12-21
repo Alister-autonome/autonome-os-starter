@@ -1,0 +1,36 @@
+{
+  "_why": "A branch step skipped by its own condition (read and false: the site is closed today) runs none of its paths, so every \"until_clear\" step on every path has cleared. Both waiting steps had holds from an earlier run; the run releases both, in plan order, each only if claimed before this run started.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "dedupe_seen": [["send_alert", "hold|send_alert"], ["warn_site", "hold|warn_site"]],
+  "inputs": { "verdict": "ALERT: 32mm", "site_open": false },
+  "workflow": {
+    "id": "wf_bulla_site_closed",
+    "name": "Bulla rain, when the site is open",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict", "site_open"] },
+    "steps": [
+      {
+        "id": "which_way",
+        "name": "Downpour or showers",
+        "type": "branch",
+        "condition": { "field": "inputs.site_open", "operator": "eq", "value": true },
+        "config": {
+          "branches": [
+            {
+              "label": "Downpour",
+              "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" },
+              "steps": [
+                { "id": "send_alert", "name": "Tell the site team", "type": "send_message", "condition": { "field": "inputs.verdict", "operator": "exists" }, "repeat": "until_clear", "config": { "text": "Downpour alert: {{ inputs.verdict }}" } }
+              ]
+            }
+          ],
+          "default_steps": [
+            { "id": "warn_site", "name": "Warn of showers", "type": "send_message", "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "SHOWERS" }, "repeat": "until_clear", "config": { "text": "Showers: {{ inputs.verdict }}" } }
+          ]
+        }
+      }
+    ],
+    "outputs": { "branch": "{{ steps.which_way }}" }
+  }
+}

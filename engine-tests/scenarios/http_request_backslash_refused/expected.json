@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "http_request won't call a URL with a backslash, a space or a control character in it -- write the address plainly: the scheme, the host and the path, nothing else",
+      "failed_step": "fetch",
+      "failed_step_name": "Fetch the page"
+    }
+  ],
+  "refused_with": "StepError: http_request won't call a URL with a backslash, a space or a control character in it -- write the address plainly: the scheme, the host and the path, nothing else"
+}

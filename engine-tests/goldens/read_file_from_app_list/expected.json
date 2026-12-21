@@ -1,0 +1,68 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "ONEDRIVE",
+      "method": "listFiles",
+      "args": [
+        {
+          "folder": "Receipts"
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "microsoft",
+      "integration_id": "ONEDRIVE",
+      "connection_id": "",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company"
+      ],
+      "instructions_chars": 27
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "microsoft",
+      "integration_id": "ONEDRIVE",
+      "connection_id": "",
+      "file": "card_bob_0002",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company"
+      ],
+      "instructions_chars": 27
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "count": 2
+  }
+}

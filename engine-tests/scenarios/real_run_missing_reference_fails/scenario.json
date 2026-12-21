@@ -1,0 +1,36 @@
+{
+  "_why": "The real-run counterpart of dry_run_reference_to_simulated_write. A real run sends the draft, and here the answer has no top-level id. A placeholder is for a TEST's held-back write only: in a real run the step that reads the missing id still fails, as that step's own error, and the words say which step didn't return which part -- not the bare path 'steps.create_draft.output.body.id' a person used to see. Pins: the draft is really posted, the message step fails before anything is posted to the chat, the run is reported failed at that step with the sentence, and the outputs are never reached.",
+  "frozen_now": "2026-10-02T08:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_project_updates_real",
+    "name": "Weekly project updates draft",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "create_draft",
+        "name": "Create the draft in Gmail",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "connection_id": "conn",
+          "method": "POST",
+          "path": "/gmail/v1/users/me/drafts",
+          "body": { "message": { "raw": { "$mime": { "subject": "Project updates", "text": "Everything is on track." } } } }
+        }
+      },
+      {
+        "id": "tell_team",
+        "name": "Tell the team the draft is ready",
+        "type": "send_message",
+        "config": { "text": "This week's update is drafted (draft {{ steps.create_draft.output.body.id }})." }
+      }
+    ],
+    "outputs": {
+      "draft_id": "{{ steps.create_draft.output.body.id }}"
+    }
+  }
+}

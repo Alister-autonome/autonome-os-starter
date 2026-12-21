@@ -1,0 +1,37 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.example.com/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.example.com",
+        "to": "accounts@example.com",
+        "subject": "Overdue today",
+        "html": "<p>Overdue:</p><p style=\"margin:0 0 16px;color:#6a6a62\">Nothing overdue today.</p>"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "skipped": {
+      "sent": false,
+      "skipped": true,
+      "reason": "The summary had nothing in it, and this email is set not to send when there's nothing to report.",
+      "summary": {
+        "considered": 0,
+        "included": 0
+      }
+    }
+  }
+}

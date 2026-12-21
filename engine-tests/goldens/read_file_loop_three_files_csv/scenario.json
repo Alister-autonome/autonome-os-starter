@@ -1,0 +1,110 @@
+{
+  "_why": "The founder's plan: list a Drive folder's photos, read each with a for_each whose duplicate key is the file's id (claimed before each read, so a file is read once ever, however often the schedule runs, and a replayed step can't read it twice), make every card's rows one list (map with flatten), and save them as a CSV in Drive. The second run finds the same three files already claimed: nothing is read, the list is empty, and the CSV step's condition (rows to save) skips it, so a quiet run makes no empty file -- the plan's outputs read it as empty with a warning, and the run succeeds. The third card's company is a formula (=HYPERLINK...) and its phone starts with -: the CSV the app writes (csv.ts) has both prefixed with ' so no spreadsheet runs them, a UTF-8 BOM, and RFC 4180 quoting.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "runs": [
+    {
+      "frozen_now": "2026-10-05T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-05T09:15:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_cards_to_csv",
+    "name": "Business cards to a CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos in the cards folder",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "'folder_cards_0001' in parents and trashed = false and mimeType contains 'image/'",
+            "orderBy": "createdTime desc",
+            "pageSize": "25",
+            "fields": "files(id,name,mimeType)"
+          }
+        }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each new card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card: their name, company, email and phone.",
+              "columns": [
+                "name",
+                "company",
+                "email",
+                "phone"
+              ],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "all_rows",
+        "name": "Put every card's rows in one list",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true
+        }
+      },
+      {
+        "id": "save_csv",
+        "name": "Save the contacts as a CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Contacts {{ today_start_date }}",
+          "format": "csv",
+          "rows": "{{ steps.all_rows.output.items }}",
+          "columns": [
+            "name",
+            "company",
+            "email",
+            "phone"
+          ],
+          "folder": "folder_out_0001"
+        },
+        "condition": {
+          "field": "steps.all_rows.output.count",
+          "operator": "gt",
+          "value": 0
+        }
+      }
+    ],
+    "outputs": {
+      "read": "{{ steps.each_card.output.count }}",
+      "rows": "{{ steps.all_rows.output.count }}",
+      "csv": "{{ steps.save_csv.output.url }}",
+      "csv_rows": "{{ steps.save_csv.output.rows }}"
+    }
+  }
+}

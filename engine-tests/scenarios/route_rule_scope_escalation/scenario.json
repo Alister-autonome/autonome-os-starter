@@ -1,0 +1,33 @@
+{
+  "_why": "An escalation route with dedupe_scope 'rule', run on two days. Day one ACME is 35 days overdue and gets the gentle reminder; day two it is 65 days overdue and matches the escalation rule. With one key for the whole route (the old and still default scope), day two found 'ACME' already recorded and skipped the escalation forever. Scoped by rule, the escalation has a record of its own and goes out. Pins the rule-scoped key shape ('rule:<step id>|ACME').",
+  "frozen_now": "2026-09-27T09:00:00",
+  "runs": [
+    { "frozen_now": "2026-09-27T09:00:00" },
+    { "frozen_now": "2026-10-27T09:00:00" }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_escalate",
+    "name": "Chase and escalate",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "fetch", "name": "Read overdue customers", "type": "nango_proxy", "config": { "integration_id": "myob", "connection_id": "conn", "method": "GET", "path": "/Sale/Overdue" } },
+      {
+        "id": "chase",
+        "name": "Chase or escalate each customer",
+        "type": "route",
+        "config": {
+          "input": "{{ steps.fetch.output.body.Items }}",
+          "dedupe_key": "{{ loop.item.key }}",
+          "dedupe_scope": "rule",
+          "rules": [
+            { "label": "Over 60 days", "when": { "field": "days", "operator": "gt", "value": 60 }, "step": { "id": "escalate", "type": "send_message", "config": { "text": "Escalate {{ loop.item.key }}: {{ loop.item.days }} days" } } },
+            { "label": "Over 30 days", "when": { "field": "days", "operator": "gt", "value": 30 }, "step": { "id": "remind", "type": "send_message", "config": { "text": "Remind {{ loop.item.key }}: {{ loop.item.days }} days" } } }
+          ]
+        }
+      }
+    ],
+    "outputs": { "matched": "{{ steps.chase.output.matched }}" }
+  }
+}

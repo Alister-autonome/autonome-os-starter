@@ -1,0 +1,36 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 31
+    },
+    {
+      "kind": "email",
+      "sender": "owner",
+      "to": [
+        "client@elsewhere.example"
+      ],
+      "subject": "Today's summary",
+      "html_chars": 34,
+      "reply_to": null,
+      "approved": false,
+      "dry_run": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "would": {
+      "to": "client@elsewhere.example",
+      "subject": "Today's summary",
+      "html": "<p>(a model would answer here)</p>",
+      "from": "the plan owner's own mailbox"
+    },
+    "waits": true
+  }
+}

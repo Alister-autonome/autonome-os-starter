@@ -1,0 +1,157 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_cat_0003",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_bob_0002",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_cat_0003",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_dee_0004",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_eve_0005",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_dee_0004",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_eve_0005",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "read": 5,
+    "rows": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example"
+      },
+      {
+        "name": "Dee Ng",
+        "email": "dee@delta.example"
+      },
+      {
+        "name": "Dee Ng",
+        "email": "dee@delta.example"
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "match": { "method": "GET", "path": "/proxy/drive/v3/files" },
+    "repeatable": true,
+    "status": 200,
+    "body": { "files": [ { "id": "card_ann_0001", "name": "ann.jpg" }, { "id": "card_bob_0002", "name": "bob.jpg" }, { "id": "card_cat_0003", "name": "cat.jpg" } ] }
+  },
+  {
+    "match": { "method": "POST", "path": "/proxy/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:E:append" },
+    "status": 200,
+    "body": { "spreadsheetId": "sheet_contacts_0001", "updates": { "updatedRange": "Contacts!A2:E4", "updatedRows": 3 } }
+  }
+]

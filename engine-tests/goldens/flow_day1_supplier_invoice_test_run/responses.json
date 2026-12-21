@@ -1,0 +1,207 @@
+[
+  {
+    "_why": "Five invoice emails in the inbox.",
+    "match": {
+      "method": "SEARCHMESSAGES",
+      "path": "/app/MAILBOX/searchMessages"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "msg_1",
+          "subject": "Invoice INV-101",
+          "from": "accounts@supplier.example"
+        },
+        {
+          "id": "msg_2",
+          "subject": "Invoice INV-102",
+          "from": "accounts@supplier.example"
+        },
+        {
+          "id": "msg_3",
+          "subject": "Invoice INV-103",
+          "from": "accounts@supplier.example"
+        },
+        {
+          "id": "msg_4",
+          "subject": "Invoice INV-104",
+          "from": "accounts@supplier.example"
+        },
+        {
+          "id": "msg_5",
+          "subject": "Invoice INV-105",
+          "from": "accounts@supplier.example"
+        }
+      ]
+    }
+  },
+  {
+    "_why": "Email 1, with one PDF.",
+    "match": {
+      "method": "GETMESSAGE",
+      "path": "/app/MAILBOX/getMessage"
+    },
+    "body": {
+      "result": {
+        "id": "msg_1",
+        "subject": "Invoice INV-101",
+        "body": "Please find invoice INV-101 attached.",
+        "attachments": [
+          {
+            "id": "att_1",
+            "name": "INV-101.pdf",
+            "contentType": "application/pdf",
+            "size": 52000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "Email 2, with one PDF.",
+    "match": {
+      "method": "GETMESSAGE",
+      "path": "/app/MAILBOX/getMessage"
+    },
+    "body": {
+      "result": {
+        "id": "msg_2",
+        "subject": "Invoice INV-102",
+        "body": "Please find invoice INV-102 attached.",
+        "attachments": [
+          {
+            "id": "att_2",
+            "name": "INV-102.pdf",
+            "contentType": "application/pdf",
+            "size": 52000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "Email 3, with one PDF.",
+    "match": {
+      "method": "GETMESSAGE",
+      "path": "/app/MAILBOX/getMessage"
+    },
+    "body": {
+      "result": {
+        "id": "msg_3",
+        "subject": "Invoice INV-103",
+        "body": "Please find invoice INV-103 attached.",
+        "attachments": [
+          {
+            "id": "att_3",
+            "name": "INV-103.pdf",
+            "contentType": "application/pdf",
+            "size": 52000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "Email 4, with one PDF.",
+    "match": {
+      "method": "GETMESSAGE",
+      "path": "/app/MAILBOX/getMessage"
+    },
+    "body": {
+      "result": {
+        "id": "msg_4",
+        "subject": "Invoice INV-104",
+        "body": "Please find invoice INV-104 attached.",
+        "attachments": [
+          {
+            "id": "att_4",
+            "name": "INV-104.pdf",
+            "contentType": "application/pdf",
+            "size": 52000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "Email 5, with one PDF.",
+    "match": {
+      "method": "GETMESSAGE",
+      "path": "/app/MAILBOX/getMessage"
+    },
+    "body": {
+      "result": {
+        "id": "msg_5",
+        "subject": "Invoice INV-105",
+        "body": "Please find invoice INV-105 attached.",
+        "attachments": [
+          {
+            "id": "att_5",
+            "name": "INV-105.pdf",
+            "contentType": "application/pdf",
+            "size": 52000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "_why": "PDF 1, read into words.",
+    "match": {
+      "method": "READATTACHMENTTEXT",
+      "path": "/app/MAILBOX/readAttachmentText"
+    },
+    "body": {
+      "result": {
+        "name": "INV-101.pdf",
+        "text": "TAX INVOICE INV-101 Northside Plumbing ABN 51 824 753 556 Total $1,320.00 GST $120.00",
+        "needsVision": false
+      }
+    }
+  },
+  {
+    "_why": "PDF 2, read into words.",
+    "match": {
+      "method": "READATTACHMENTTEXT",
+      "path": "/app/MAILBOX/readAttachmentText"
+    },
+    "body": {
+      "result": {
+        "name": "INV-102.pdf",
+        "text": "TAX INVOICE INV-102 Northside Plumbing ABN 51 824 753 556 Total $1,320.00 GST $120.00",
+        "needsVision": false
+      }
+    }
+  },
+  {
+    "_why": "PDF 3, read into words.",
+    "match": {
+      "method": "READATTACHMENTTEXT",
+      "path": "/app/MAILBOX/readAttachmentText"
+    },
+    "body": {
+      "result": {
+        "name": "INV-103.pdf",
+        "text": "TAX INVOICE INV-103 Northside Plumbing ABN 51 824 753 556 Total $1,320.00 GST $120.00",
+        "needsVision": false
+      }
+    }
+  },
+  {
+    "_why": "The register says the supplier's ABN is active and registered for GST.",
+    "match": {
+      "method": "VERIFYSUPPLIER",
+      "path": "/app/ABR/verifySupplier"
+    },
+    "body": {
+      "result": {
+        "abn": "51824753556",
+        "entityName": "NORTHSIDE PLUMBING PTY LTD",
+        "verified": true,
+        "gstRegistered": true,
+        "summary": "Active, registered for GST, name matches."
+      }
+    },
+    "repeatable": true
+  }
+]

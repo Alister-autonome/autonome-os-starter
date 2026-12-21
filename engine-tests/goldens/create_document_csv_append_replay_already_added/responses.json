@@ -1,0 +1,28 @@
+[
+  {
+    "_why": "A CSV.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "98",
+      "version": "9",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "It already ends with Bob and Cat: the earlier run's write went through.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": "﻿name,email\r\nAnn Lee,ann@acme.example\r\nBob Chan,bob@birch.example\r\nCat Diaz,cat@cobalt.example\r\n"
+  }
+]

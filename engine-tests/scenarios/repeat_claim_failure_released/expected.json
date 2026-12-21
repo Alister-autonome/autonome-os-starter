@@ -1,0 +1,32 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "release": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "alert": {
+      "status": "error",
+      "error": "couldn't check whether this step already ran -- 503 error calling POST /api/engine/workflows/wf_bulla_claim_down/dedupe: {\"error\": \"Service temporarily unavailable\"}"
+    }
+  }
+}

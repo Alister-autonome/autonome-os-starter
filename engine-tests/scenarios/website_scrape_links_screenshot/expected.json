@@ -1,0 +1,36 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "browser",
+      "url": "https://example.com",
+      "action": "links",
+      "internal_only": true
+    },
+    {
+      "kind": "browser",
+      "url": "https://example.com/pricing",
+      "action": "scrape",
+      "selectors": [
+        ".plan-name",
+        ".plan-price"
+      ]
+    },
+    {
+      "kind": "browser",
+      "url": "https://example.com/pricing",
+      "action": "screenshot"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "links_found": 2,
+    "first_link": "https://example.com/a",
+    "first_price_text": "(text at .plan-price)",
+    "picture": "https://app.example/api/screenshots/shot_test"
+  }
+}

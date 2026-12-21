@@ -1,0 +1,35 @@
+{
+  "_why": "A route whose rule step has its own condition ('only if they have an email address'). The engine used to ignore a rule step's condition entirely, so the email step ran for a record with no address and failed the route. Pins: the record without an address is skipped as condition_not_met, claims no duplicate key (no dedupe call for it), and the other two are emailed.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_route_condition",
+    "name": "Thank new customers",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "thank",
+        "name": "Thank each new customer",
+        "type": "route",
+        "config": {
+          "input": [ { "id": "1", "name": "Ada", "email": "ada@example.com" }, { "id": "2", "name": "Bo" }, { "id": "3", "name": "Cy", "email": "cy@example.com" } ],
+          "dedupe_key": "{{ loop.item.id }}",
+          "rules": [
+            {
+              "label": "Everyone",
+              "when": { "operator": "always" },
+              "step": {
+                "id": "thank_email",
+                "type": "send_email",
+                "condition": { "field": "loop.item.email", "operator": "exists" },
+                "config": { "integration_id": "mailgun", "connection_id": "conn_mg", "domain": "mg.example.com", "to": "{{ loop.item.email }}", "subject": "Thanks, {{ loop.item.name }}", "html": "<p>Thanks for joining us, {{ loop.item.name }}.</p>" }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "outputs": { "items": "{{ steps.thank.output.items }}", "matched": "{{ steps.thank.output.matched }}" }
+  }
+}

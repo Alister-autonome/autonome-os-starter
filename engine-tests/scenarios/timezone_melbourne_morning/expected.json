@@ -1,0 +1,37 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/calendar/v3/calendars/primary/events",
+      "query": {
+        "timeMin": "2026-09-27T14:00:00Z",
+        "timeMax": "2026-09-28T13:59:59Z",
+        "singleEvents": "true",
+        "orderBy": "startTime"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "day": "2026-09-28",
+    "naive_start": "2026-09-28T00:00:00.000",
+    "yesterday_start": "2026-09-26T14:00:00Z",
+    "ages": [
+      {
+        "id": "e1",
+        "summary": "Site visit",
+        "created": "2026-09-27T03:00:00Z",
+        "days_since_booked": 1
+      }
+    ]
+  }
+}

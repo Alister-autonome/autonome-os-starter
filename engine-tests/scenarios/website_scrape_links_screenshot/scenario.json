@@ -1,0 +1,23 @@
+{
+  "_why": "The other three things 'Read a website' does, in one plan: 'links' lists a page's links (this site only), 'scrape' reads the text at two CSS selectors with no AI, and 'screenshot' returns a link to a picture of the page. Pins: each action and its settings reach the app's /browser callback exactly as written, the outputs are 'items'/'count' for links and scrape and 'image_url' for a screenshot, and an unknown action is refused before any call (see the validator's mirror).",
+  "frozen_now": "2026-09-27T07:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_site_watch",
+    "name": "Watch a site",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "all_links", "name": "List the site's links", "type": "browser_render", "config": { "url": "https://example.com", "action": "links", "internal_only": true } },
+      { "id": "prices", "name": "Read the prices", "type": "browser_render", "config": { "url": "https://example.com/pricing", "action": "scrape", "selectors": [".plan-name", ".plan-price"] } },
+      { "id": "picture", "name": "Take a picture of the pricing page", "type": "browser_render", "config": { "url": "https://example.com/pricing", "action": "screenshot" } }
+    ],
+    "outputs": {
+      "links_found": "{{ steps.all_links.output.count }}",
+      "first_link": "{{ steps.all_links.output.items.0.url }}",
+      "first_price_text": "{{ steps.prices.output.items.1.text }}",
+      "picture": "{{ steps.picture.output.image_url }}"
+    }
+  }
+}

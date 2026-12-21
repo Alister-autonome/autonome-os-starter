@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "nango_proxy path can't climb out of the provider's API ('..' or an encoded separator)",
+      "failed_step": "fetch",
+      "failed_step_name": "fetch"
+    }
+  ],
+  "refused_with": "StepError: nango_proxy path can't climb out of the provider's API ('..' or an encoded separator)"
+}

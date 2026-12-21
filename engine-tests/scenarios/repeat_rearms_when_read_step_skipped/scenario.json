@@ -1,0 +1,47 @@
+{
+  "_why": "The step an \"until_clear\" alert reads is itself conditional. A gauge reading comes first; 'ask' (here a forecast lookup) runs only when rain fell, and the alert reads ask's verdict. On a dry spell ask is skipped by its OWN condition, read and false: that is an answer (no rain), so the alert's hold clears. Before, any skipped step counted as unread and the hold never released, so the next downpour was lost. Run 1: rain, ask says ALERT, sent. Run 2: dry, ask skipped, the hold is cleared. Run 3: rain, ALERT, sent again. Run 4: the gauge read fails (carry on): ask is skipped because what IT reads failed (its record says settled false), so the alert's hold stays. Run 5: rain, ALERT, still held: skipped, nothing sent twice.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00" },
+    { "frozen_now": "2026-10-01T06:10:00" },
+    { "frozen_now": "2026-10-01T06:20:00" },
+    { "frozen_now": "2026-10-01T06:30:00" },
+    { "frozen_now": "2026-10-01T06:40:00" }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_gauge",
+    "name": "Bulla downpour alert from the gauge",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "read_gauge",
+        "name": "Read the Bulla rain gauge",
+        "type": "nango_proxy",
+        "on_failure": "continue",
+        "config": { "integration_id": "weatherzone", "connection_id": "conn_wz", "method": "GET", "path": "/v1/gauges/bulla" }
+      },
+      {
+        "id": "ask",
+        "name": "Ask for the outlook when rain fell",
+        "type": "nango_proxy",
+        "condition": { "field": "steps.read_gauge.output.body.mm", "operator": "gt", "value": 0 },
+        "config": { "integration_id": "weatherzone", "connection_id": "conn_wz", "method": "GET", "path": "/v1/locations/bulla/outlook" }
+      },
+      {
+        "id": "send_alert",
+        "name": "Tell the team a downpour is coming",
+        "type": "send_message",
+        "condition": { "field": "steps.ask.output.body.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "until_clear",
+        "config": { "text": "Downpour alert for Bulla: {{ steps.ask.output.body.verdict }}" }
+      }
+    ],
+    "outputs": {
+      "ask": "{{ steps.ask.status }}",
+      "alert": "{{ steps.send_alert }}"
+    }
+  }
+}

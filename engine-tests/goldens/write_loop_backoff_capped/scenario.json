@@ -1,0 +1,41 @@
+{
+  "_why": "A step a loop carries waits between its tries INSIDE the loop's durable unit, which has a time limit (15 minutes, shared by items that share a unit). A retry_policy of 6 tries a minute apart, doubling, against an app that keeps answering 429 would have waited for half an hour. Now the validator holds a retry to 6 tries and a 2-minute base wait, and a carried step's waits together stop at 90 seconds: here 60 seconds, then the 30 left, then the step fails -- with the rate-limit sentence -- instead of the unit being cut off.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "record_waits": true,
+  "inputs": { "people": [ { "name": "Ann Lee", "email": "ann@acme.example" } ] },
+  "workflow": {
+    "id": "wf_sheet_backoff_capped",
+    "name": "Log each person to the sheet",
+    "version": "1.0.0",
+    "inputs": { "required": ["people"] },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "max_per_second": 1,
+          "dedupe_key": "{{ loop.item.email }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add their row",
+            "type": "nango_proxy",
+            "retry_policy": { "max_attempts": 6, "backoff_ms": 60000, "only_when_busy": true },
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheets",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+              "query": { "valueInputOption": "USER_ENTERED" },
+              "body": { "values": [ [ "{{ loop.item.name }}", "{{ loop.item.email }}" ] ] }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": { "added": "{{ steps.each_person.output.count }}" }
+  }
+}

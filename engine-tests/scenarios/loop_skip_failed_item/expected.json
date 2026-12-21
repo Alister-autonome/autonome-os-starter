@@ -1,0 +1,52 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts/c1/notes",
+      "query": null,
+      "headers": {},
+      "json": {
+        "text": "Called today"
+      },
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts/c2/notes",
+      "query": null,
+      "headers": {},
+      "json": {
+        "text": "Called today"
+      },
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts/c3/notes",
+      "query": null,
+      "headers": {},
+      "json": {
+        "text": "Called today"
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "failed": [
+      {
+        "item": 2,
+        "error": "400 error calling POST /proxy/crm/v3/objects/contacts/c2/notes: {\"message\": \"Contact c2 is archived\"}"
+      }
+    ],
+    "succeeded": 2
+  }
+}

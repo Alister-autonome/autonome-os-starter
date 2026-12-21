@@ -1,0 +1,48 @@
+{
+  "_why": "In a test, rows that come from a step the test held back (here a connected-app write it simulated) can't be counted yet; an append with a dedupe column and no named columns is still checked and shown -- its dedupe column isn't refused as 'not one of the columns' -- and nothing is read or written.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_csv_append_held_back",
+    "name": "Contacts from an export",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "export",
+        "name": "Ask the CRM for an export",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "hubspot",
+          "connection_id": "conn_hubspot",
+          "method": "POST",
+          "path": "/crm/v3/exports",
+          "body": {
+            "objectType": "contacts"
+          }
+        }
+      },
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ steps.export.output.body.rows }}",
+          "dedupe_column": "email"
+        }
+      }
+    ],
+    "outputs": {
+      "would": "{{ steps.add_rows.output.would_append }}"
+    }
+  }
+}

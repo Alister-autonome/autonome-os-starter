@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "This email has nothing in it -- \"Email the enquiry to sales\" has no words in its body, so it would have gone out blank. Check the subject and the text, and any reference in them that might have come back empty.",
+      "failed_step": "forward",
+      "failed_step_name": "Email the enquiry to sales"
+    }
+  ],
+  "refused_with": "StepError: This email has nothing in it -- \"Email the enquiry to sales\" has no words in its body, so it would have gone out blank. Check the subject and the text, and any reference in them that might have come back empty."
+}

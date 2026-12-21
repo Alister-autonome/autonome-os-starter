@@ -1,0 +1,7 @@
+[
+  {
+    "match": { "method": "GET", "path": "/proxy/crm/v3/objects/contacts" },
+    "status": 200,
+    "body": { "results": [{ "name": "Ann Lee" }, { "name": "Bob Chan" }] }
+  }
+]

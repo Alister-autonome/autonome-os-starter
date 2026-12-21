@@ -1,0 +1,43 @@
+{
+  "_why": "A page that doesn't have what the step asks for (bom.gov.au's Melbourne page, 2026-09-27: read before its script drew the forecast, and the model said so) used to come back as a successful read whose 'extracted' was the sentence 'The page does not contain today's weather', and the next step emailed that sentence. The app now answers 422 with a sentence for the person; this pins that the engine fails the run AT the read step with that sentence, and that the email step never runs.",
+  "frozen_now": "2026-09-27T07:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": {
+    "email": "ops@example.com"
+  },
+  "workflow": {
+    "id": "wf_weather_unreadable",
+    "name": "Weather from a page that hides it",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "email"
+      ]
+    },
+    "steps": [
+      {
+        "id": "read_forecast",
+        "name": "Read today's forecast",
+        "type": "browser_render",
+        "config": {
+          "url": "https://unreadable.example/melbourne",
+          "extract": "Today's high and low in °C and the chance of rain."
+        }
+      },
+      {
+        "id": "email_forecast",
+        "name": "Email the forecast",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "{{ inputs.email }}",
+          "subject": "Today's weather",
+          "html": "<p>{{ steps.read_forecast.output.extracted }}</p>"
+        }
+      }
+    ]
+  }
+}

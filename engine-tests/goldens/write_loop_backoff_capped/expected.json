@@ -1,0 +1,94 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.3",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_person",
+        "key": "ann@acme.example",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+      "query": {
+        "valueInputOption": "USER_ENTERED"
+      },
+      "headers": {},
+      "json": {
+        "values": [
+          [
+            "Ann Lee",
+            "ann@acme.example"
+          ]
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "wait",
+      "why": "backoff",
+      "seconds": 60
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+      "query": {
+        "valueInputOption": "USER_ENTERED"
+      },
+      "headers": {},
+      "json": {
+        "values": [
+          [
+            "Ann Lee",
+            "ann@acme.example"
+          ]
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "wait",
+      "why": "backoff",
+      "seconds": 30
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+      "query": {
+        "valueInputOption": "USER_ENTERED"
+      },
+      "headers": {},
+      "json": {
+        "values": [
+          [
+            "Ann Lee",
+            "ann@acme.example"
+          ]
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_person",
+        "key": "ann@acme.example",
+        "release": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: Google Sheets said too many changes too quickly (its limit is per minute). Add the rows in one go, or slow the loop down with “At most, per second”. What it said: 429 error calling POST /proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append: {\"error\": {\"code\": 429, \"message\": \"Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user'.\", \"status\": \"RESOURCE_EXHAUSTED\"}}",
+      "failed_step": "each_person",
+      "failed_step_name": "Add each person"
+    }
+  ],
+  "refused_with": "StepError: item 1: Google Sheets said too many changes too quickly (its limit is per minute). Add the rows in one go, or slow the loop down with “At most, per second”. What it said: 429 error calling POST /proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append: {\"error\": {\"code\": 429, \"message\": \"Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user'.\", \"status\": \"RESOURCE_EXHAUSTED\"}}"
+}

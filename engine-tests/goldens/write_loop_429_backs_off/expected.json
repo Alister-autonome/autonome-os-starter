@@ -1,0 +1,123 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_person",
+        "key": "ann@acme.example",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "firstname": "Ann Lee",
+          "email": "ann@acme.example"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "wait",
+      "why": "pace",
+      "seconds": 1
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_person",
+        "key": "bob@birch.example",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "firstname": "Bob Chan",
+          "email": "bob@birch.example"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "wait",
+      "why": "backoff",
+      "seconds": 10
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "firstname": "Bob Chan",
+          "email": "bob@birch.example"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_person",
+        "key": "cat@cobalt.example",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "firstname": "Cat Diaz",
+          "email": "cat@cobalt.example"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "wait",
+      "why": "backoff",
+      "seconds": 30
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "firstname": "Cat Diaz",
+          "email": "cat@cobalt.example"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "added": 3
+  }
+}

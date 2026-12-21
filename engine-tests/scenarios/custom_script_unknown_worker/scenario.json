@@ -1,0 +1,14 @@
+{
+  "_why": "A custom_script step may only name a worker this app deployed (cs_ + 14 characters); the app then checks it belongs to the workflow's company. A Windmill path, a Tool id, or anything else is refused by the engine before any call is made.",
+  "frozen_now": "2026-09-18T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_script_worker",
+    "name": "Custom script naming something other than a deployed worker is refused",
+    "version": "1.0.0",
+    "steps": [
+      { "id": "run", "type": "custom_script", "config": { "path": "f/Auth_nango/fetcher", "args": {} } }
+    ]
+  }
+}

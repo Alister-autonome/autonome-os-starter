@@ -1,0 +1,192 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-06T09:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c1",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c2",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c3",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c1",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c2",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c3",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c1",
+        "release": true
+      }
+    },
+    {
+      "kind": "give_back",
+      "step_ids": [
+        "each"
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: 404 error calling GET /proxy/crm/v3/objects/contacts/c1: {\"message\": \"gone\"}",
+      "failed_step": "each",
+      "failed_step_name": "Read each",
+      "released_keys": {
+        "each": 2
+      }
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-06T09:15:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c1",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c2",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c3",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c1",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c2",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c3",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "c1",
+        "release": true
+      }
+    },
+    {
+      "kind": "give_back",
+      "step_ids": [
+        "each"
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: 404 error calling GET /proxy/crm/v3/objects/contacts/c1: {\"message\": \"gone\"}",
+      "failed_step": "each",
+      "failed_step_name": "Read each",
+      "released_keys": {
+        "each": 2
+      }
+    }
+  ],
+  "runs": [
+    {
+      "refused_with": "StepError: item 1: 404 error calling GET /proxy/crm/v3/objects/contacts/c1: {\"message\": \"gone\"}"
+    },
+    {
+      "refused_with": "StepError: item 1: 404 error calling GET /proxy/crm/v3/objects/contacts/c1: {\"message\": \"gone\"}"
+    }
+  ]
+}

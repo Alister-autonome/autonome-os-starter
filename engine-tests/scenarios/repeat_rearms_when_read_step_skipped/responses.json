@@ -1,0 +1,10 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/v1/gauges/bulla" }, "status": 200, "body": { "mm": 12 } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/outlook" }, "status": 200, "body": { "verdict": "ALERT: 32mm in the next hour" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/gauges/bulla" }, "status": 200, "body": { "mm": 0 } },
+  { "match": { "method": "GET", "path": "/proxy/v1/gauges/bulla" }, "status": 200, "body": { "mm": 9 } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/outlook" }, "status": 200, "body": { "verdict": "ALERT: a second band" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/gauges/bulla" }, "status": 404, "body": { "message": "Gauge offline" } },
+  { "match": { "method": "GET", "path": "/proxy/v1/gauges/bulla" }, "status": 200, "body": { "mm": 15 } },
+  { "match": { "method": "GET", "path": "/proxy/v1/locations/bulla/outlook" }, "status": 200, "body": { "verdict": "ALERT: still heavy" } }
+]

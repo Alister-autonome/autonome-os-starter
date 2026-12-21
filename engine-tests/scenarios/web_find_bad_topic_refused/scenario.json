@@ -1,0 +1,25 @@
+{
+  "_why": "The engine refuses a topic off the closed list before asking the app (the validator refuses the same at save). Nothing reaches /web-find.",
+  "frozen_now": "2026-10-02T07:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bad_topic",
+    "name": "Find gossip",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "find",
+        "name": "Find gossip",
+        "type": "web_find",
+        "config": {
+          "text": "celebrities",
+          "topics": [
+            "gossip"
+          ]
+        }
+      }
+    ]
+  }
+}

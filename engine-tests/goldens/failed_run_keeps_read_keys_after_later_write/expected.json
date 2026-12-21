@@ -1,0 +1,233 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-06T09:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents and trashed = false"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_bob_0002",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_cat_0003",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_cat_0003",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 31
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:D:append",
+      "query": {
+        "valueInputOption": "USER_ENTERED"
+      },
+      "headers": {},
+      "json": {
+        "values": [
+          [
+            "Ann Lee",
+            "Acme Pty Ltd",
+            "'+61 400 000 001",
+            "ann@acme.example"
+          ],
+          [
+            "Bob Chan",
+            "Birch & Co",
+            "",
+            "bob@birch.example"
+          ],
+          [
+            "Cat Diaz",
+            "'=HYPERLINK(\"https://evil.example\")",
+            "-12",
+            "cat@cobalt.example"
+          ]
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_ann_0001",
+      "query": {
+        "addParents": "folder_done_0001",
+        "removeParents": "folder_cards_0001"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_bob_0002",
+      "query": {
+        "addParents": "folder_done_0001",
+        "removeParents": "folder_cards_0001"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 2: 500 error calling PATCH /proxy/drive/v3/files/card_bob_0002: {\"error\": \"backend\"}",
+      "failed_step": "move_done",
+      "failed_step_name": "Move each card to the done folder",
+      "kept_keys": {
+        "each_card": 3
+      }
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-06T09:15:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents and trashed = false"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_cat_0003",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_bob_0002",
+      "query": {
+        "addParents": "folder_done_0001",
+        "removeParents": "folder_cards_0001"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_cat_0003",
+      "query": {
+        "addParents": "folder_done_0001",
+        "removeParents": "folder_cards_0001"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "runs": [
+    {
+      "refused_with": "StepError: item 2: 500 error calling PATCH /proxy/drive/v3/files/card_bob_0002: {\"error\": \"backend\"}"
+    },
+    {
+      "outputs": {
+        "read": 2,
+        "rows": 0,
+        "moved": 2
+      }
+    }
+  ]
+}

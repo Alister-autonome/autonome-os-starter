@@ -1,0 +1,42 @@
+{
+  "_why": "Which file an append writes into is never a run's input: a webhook or a form could otherwise choose any CSV in somebody's Drive and fill it with rows. The engine refuses a target written as {{ inputs.* }} on the config as written, before anything is filled in or asked of the app (the validator refuses the same at save).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "csv_file": "1SomeoneElsesPrivateCsv",
+    "people": [
+      {
+        "name": "Eve",
+        "email": "eve@x.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_from_input",
+    "name": "CSV from a form",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "csv_file",
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "{{ inputs.csv_file }}",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ]
+  }
+}

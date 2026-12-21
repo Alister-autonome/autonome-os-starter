@@ -1,0 +1,119 @@
+[
+  {
+    "_why": "First read: eTag ,4.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 38,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},4\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "The file at ,4.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content"
+    },
+    "status": 200,
+    "body": "name,email\r\nAnn Lee,ann@acme.example\r\n"
+  },
+  {
+    "_why": "Read again just before writing: still ,4.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 65,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},4\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "Somebody changed it in the moment before the PUT: the eTag no longer matches.",
+    "match": {
+      "method": "PUT",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content"
+    },
+    "status": 412,
+    "body": {
+      "error": {
+        "code": "resourceModified",
+        "message": "ETag does not match current item's value"
+      }
+    }
+  },
+  {
+    "_why": "Second read: eTag ,5.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 65,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},5\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "The file at ,5, with Zoe's row.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content"
+    },
+    "status": 200,
+    "body": "name,email\r\nAnn Lee,ann@acme.example\r\nZoe Park,zoe@park.example\r\n"
+  },
+  {
+    "_why": "Still ,5 just before writing.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "size": 65,
+      "file": {
+        "mimeType": "text/csv"
+      },
+      "eTag": "\"{9A1B2C3D-0000-4000-8000-000000000001},5\"",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  },
+  {
+    "_why": "Saved against ,5.",
+    "match": {
+      "method": "PUT",
+      "path": "/proxy/v1.0/drives/b!LibraryDriveId123/items/01CSVITEMID0001/content"
+    },
+    "status": 200,
+    "body": {
+      "id": "01CSVITEMID0001",
+      "name": "contacts.csv",
+      "webUrl": "https://contoso.sharepoint.example/personal/me/contacts.csv"
+    }
+  }
+]

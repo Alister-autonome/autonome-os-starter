@@ -1,0 +1,27 @@
+{
+  "engine_version": "2026.10.04.1",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 10
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 10
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "skipped": "Step \"Check the order\" was skipped in this run, so {{ steps.check.output.text }} couldn't be filled in. Give this step the same condition, or check the value exists before using it.",
+    "input": "This run wasn't given an input called \"customer_name\", so {{ inputs.customer_name }} couldn't be filled in.",
+    "failed": "Step \"Greet the customer\" failed earlier in this run, so {{ steps.use_input.output.sent }} couldn't be filled in.",
+    "later": "Step \"Write the summary\" hadn't run at this point, so {{ steps.summary.output.text }} couldn't be filled in. A step can only use what ran before it: this one may come later in the plan, or sit on a path this run didn't take.",
+    "unknown": "There's no step \"totals\" in this plan, so {{ steps.totals.output.sum }} couldn't be filled in. Check the step id in this reference.",
+    "no_output": "Step \"Say hello\" has no \"text\", so {{ steps.hello.text }} couldn't be filled in. A step's result is read as steps.hello.output.<field>.",
+    "loop": "{{ loop.item.name }} only works on the step a loop carries, so it couldn't be filled in here."
+  }
+}

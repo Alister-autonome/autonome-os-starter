@@ -1,0 +1,91 @@
+[
+  {
+    "_why": "Six dockets and a folder.",
+    "match": {
+      "method": "LISTFILES",
+      "path": "/app/FILES/listFiles"
+    },
+    "body": {
+      "result": [
+        {
+          "id": "dk_1",
+          "name": "docket-1.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "dk_2",
+          "name": "docket-2.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "dk_3",
+          "name": "docket-3.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "dk_4",
+          "name": "docket-4.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "dk_5",
+          "name": "docket-5.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "dk_6",
+          "name": "docket-6.pdf",
+          "isFolder": false
+        },
+        {
+          "id": "old",
+          "name": "Old",
+          "isFolder": true
+        }
+      ]
+    }
+  },
+  {
+    "_why": "Docket 1.",
+    "match": {
+      "method": "READFILETEXT",
+      "path": "/app/FILES/readFileText"
+    },
+    "body": {
+      "result": {
+        "name": "docket-1.pdf",
+        "text": "DOCKET 4401 10 x pallets, signed J. Lee",
+        "needsVision": false
+      }
+    }
+  },
+  {
+    "_why": "Docket 2.",
+    "match": {
+      "method": "READFILETEXT",
+      "path": "/app/FILES/readFileText"
+    },
+    "body": {
+      "result": {
+        "name": "docket-2.pdf",
+        "text": "DOCKET 4402 8 x pallets, no signature",
+        "needsVision": false
+      }
+    }
+  },
+  {
+    "_why": "Docket 3, a scan.",
+    "match": {
+      "method": "READFILETEXT",
+      "path": "/app/FILES/readFileText"
+    },
+    "body": {
+      "result": {
+        "name": "docket-3.pdf",
+        "text": "",
+        "needsVision": true,
+        "note": "A scan with no text layer."
+      }
+    }
+  }
+]

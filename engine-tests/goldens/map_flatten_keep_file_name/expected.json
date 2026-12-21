@@ -1,0 +1,67 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.8",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents and trashed = false"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 53
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_bob_0002",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "email"
+      ],
+      "instructions_chars": 53
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "rows": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example",
+        "file_name": "card_ann_0001.jpg",
+        "kind": "jpeg"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example",
+        "file_name": "card_bob_0002.jpg",
+        "kind": "jpeg"
+      }
+    ],
+    "count": 2
+  }
+}

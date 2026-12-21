@@ -1,0 +1,66 @@
+{
+  "_why": "Many documents from one template: a for_each carries the document step, each item fills the template from its own record, the loop's duplicate key (the client's id) is claimed before each document is made so a re-run or a replayed step can't make one twice, and the loop's output lists every document made (title and url).",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {
+    "clients": [
+      {
+        "id": "c1",
+        "name": "Acme Pty Ltd",
+        "project": "Warehouse fit-out"
+      },
+      {
+        "id": "c2",
+        "name": "Birch & Co",
+        "project": "Office move"
+      },
+      {
+        "id": "c3",
+        "name": "Cobalt Labs",
+        "project": "Lab upgrade"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_project_files",
+    "name": "Project files for each client",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "clients"
+      ]
+    },
+    "steps": [
+      {
+        "id": "files",
+        "name": "Make a project file for each client",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.clients }}",
+          "dedupe_key": "{{ loop.item.id }}",
+          "step": {
+            "id": "make_file",
+            "name": "Make one project file",
+            "type": "create_document",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "title": "Project file: {{ loop.item.name }}",
+              "template": "1TmPlAtEiDaBcDeFgHiJ",
+              "replacements": {
+                "client_name": "{{ loop.item.name }}",
+                "project_name": "{{ loop.item.project }}"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "made": "{{ steps.files.output.count }}",
+      "first": "{{ steps.files.output.items.0.url }}",
+      "titles": "{{ steps.files.output.items }}"
+    }
+  }
+}

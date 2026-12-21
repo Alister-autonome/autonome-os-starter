@@ -1,0 +1,36 @@
+{
+  "_why": "A loop pointed at group_by's groups, which are keyed by each contact's email and web address -- data, not field names. The sentence about the loop's setting never carries data: it says \"got an object with 2 fields\", names no key in its hint, and redacts any address.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_list_error_keys",
+    "name": "Thank each contact",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_contacts",
+        "name": "List the new contacts",
+        "type": "nango_proxy",
+        "config": { "integration_id": "hubspot", "connection_id": "conn_hubspot", "method": "GET", "path": "/crm/v3/objects/contacts" }
+      },
+      {
+        "id": "by_email",
+        "name": "Group by who sent it",
+        "type": "group_by",
+        "config": { "input": "{{ steps.list_contacts.output.body.results }}", "field": "from" }
+      },
+      {
+        "id": "thank_each",
+        "name": "Thank each sender",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.by_email.output.groups }}",
+          "step": { "id": "thank", "name": "Tell the team", "type": "send_message", "config": { "text": "{{ loop.item }}" } }
+        }
+      }
+    ]
+  }
+}

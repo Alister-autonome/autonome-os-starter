@@ -1,0 +1,92 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 500,
+    "body": {
+      "error": {
+        "code": 500,
+        "message": "Internal error encountered.",
+        "status": "INTERNAL"
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 429,
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user'.",
+        "status": "RESOURCE_EXHAUSTED"
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 503,
+    "headers": {
+      "Retry-After": "5"
+    },
+    "body": {
+      "error": {
+        "code": 503,
+        "message": "The service is currently unavailable.",
+        "status": "UNAVAILABLE"
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "transport": "Timeout"
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 503,
+    "body": {
+      "error": {
+        "code": 503,
+        "message": "The service is currently unavailable.",
+        "status": "UNAVAILABLE"
+      }
+    }
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "list",
+      "args": [
+        {
+          "space": "company",
+          "limit": 100
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "f_111111111111111111111111",
+        "record": true
+      }
+    },
+    {
+      "kind": "app_call",
+      "binding": "PDF",
+      "method": "readText",
+      "args": [
+        {
+          "fileId": "f_111111111111111111111111",
+          "maxChars": 15000
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "read_each",
+        "key": "f_222222222222222222222222",
+        "record": true
+      }
+    },
+    {
+      "kind": "app_call",
+      "binding": "PDF",
+      "method": "readText",
+      "args": [
+        {
+          "fileId": "f_222222222222222222222222",
+          "maxChars": 15000
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 574,
+      "json": true
+    },
+    {
+      "kind": "app_call",
+      "binding": "ABR",
+      "method": "verifySupplier",
+      "args": [
+        {
+          "abn": "51824753556",
+          "expectedName": "Northside Plumbing"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "ABR",
+      "method": "verifySupplier",
+      "args": [
+        {
+          "abn": "53004085616",
+          "expectedName": "Old Mate Electrical"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "PDF",
+      "method": "stampAbnVerified",
+      "args": [
+        {
+          "fileId": "f_111111111111111111111111",
+          "abn": "51824753556"
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_xero_bill",
+        "key": "51824753556:INV-101",
+        "record": true
+      }
+    },
+    {
+      "kind": "app_call",
+      "binding": "XERO",
+      "method": "createDraftBill",
+      "args": [
+        {
+          "supplierName": "NORTHSIDE PLUMBING PTY LTD",
+          "supplierAbn": "51824753556",
+          "supplierInvoiceNumber": "INV-101",
+          "issueDate": "2026-11-02",
+          "dueDate": "2026-12-02",
+          "abnCheckNotes": "Active, registered for GST, name matches.",
+          "dedupeKey": "51824753556:INV-101",
+          "lines": [
+            {
+              "description": "Plumbing works",
+              "total": 1320
+            }
+          ],
+          "isTaxInclusive": true
+        }
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

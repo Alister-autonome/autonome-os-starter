@@ -1,0 +1,40 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "assistant",
+      "agent_id": "agt_salesassistant",
+      "instruction_chars": 298,
+      "fields": [
+        "existing_company_id",
+        "industry",
+        "priority"
+      ],
+      "act": false,
+      "dry_run": false
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "properties": {
+          "email": "priya@harbourline.example",
+          "firstname": "Priya Nair",
+          "company": "Harbourline Civil",
+          "industry": "(the assistant's industry)",
+          "hs_lead_status": "(the assistant's priority)"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

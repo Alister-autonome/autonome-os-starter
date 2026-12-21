@@ -1,0 +1,16 @@
+{
+  "_why": "A provider has a bad moment. With no retry_policy of its own, a GET is now retried on a 503 (up to three attempts, with backoff) and the run carries on; before, the first 503 failed the whole morning's report. A write is never retried by default -- the POST that gets a 503 is made exactly once, and fails its step (on_failure continue keeps the run going so both halves are visible).",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_retry_reads",
+    "name": "Read then write",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "read_invoices", "name": "Read open invoices", "type": "nango_proxy", "config": { "integration_id": "xero", "connection_id": "conn_x", "method": "GET", "path": "/api.xro/2.0/Invoices" } },
+      { "id": "write_note", "name": "Write a history note", "type": "nango_proxy", "on_failure": "continue", "config": { "integration_id": "xero", "connection_id": "conn_x", "method": "POST", "path": "/api.xro/2.0/Invoices/i1/History", "body": { "HistoryRecords": [ { "Details": "Checked" } ] } } }
+    ],
+    "outputs": { "invoices": "{{ steps.read_invoices.output.body.Invoices }}" }
+  }
+}

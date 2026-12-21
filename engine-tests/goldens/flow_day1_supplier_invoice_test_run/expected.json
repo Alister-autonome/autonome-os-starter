@@ -1,0 +1,108 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "searchMessages",
+      "args": [
+        "invoice",
+        {
+          "folder": "inbox"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "msg_1"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "msg_2"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "msg_3"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "msg_4"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "getMessage",
+      "args": [
+        "msg_5"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "readAttachmentText",
+      "args": [
+        "msg_1",
+        "att_1",
+        {
+          "maxChars": 15000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "readAttachmentText",
+      "args": [
+        "msg_2",
+        "att_2",
+        {
+          "maxChars": 15000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "readAttachmentText",
+      "args": [
+        "msg_3",
+        "att_3",
+        {
+          "maxChars": 15000
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 1720,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 912
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

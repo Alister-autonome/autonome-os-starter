@@ -1,0 +1,40 @@
+{
+  "_why": "Which file is read is never a run's input (rule 5): a webhook or a form could otherwise choose which file in somebody's Drive is read and handed on. The engine refuses it on the config AS WRITTEN, before anything is filled in, and asks the app nothing.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "file_id": "card_ann_0001"
+  },
+  "workflow": {
+    "id": "wf_input_file",
+    "name": "Read whatever file the form names",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "file_id"
+      ]
+    },
+    "steps": [
+      {
+        "id": "read_named",
+        "name": "Read the business card",
+        "type": "read_file",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "file": "{{ inputs.file_id }}",
+          "instructions": "One row per person on the card: their name, company, email and phone.",
+          "columns": [
+            "name",
+            "company",
+            "email",
+            "phone"
+          ],
+          "output": "rows"
+        }
+      }
+    ]
+  }
+}

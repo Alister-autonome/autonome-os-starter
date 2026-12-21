@@ -1,0 +1,35 @@
+{
+  "_why": "An email to anyone outside the company can't be recalled, so the run stops at the email step and asks for an approval (the ordinary approval doors). Nothing is sent: the Mail block was asked once and said it needs an approval, and the pause's question names the step, how many people are outside, who, the subject and the sender.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_daily_outside",
+    "name": "Daily summary to a client",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the daily summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short summary of today."
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the summary",
+        "type": "send_email",
+        "config": {
+          "sender": "company",
+          "to": [
+            "ann@ourco.example",
+            "client@elsewhere.example"
+          ],
+          "subject": "Today's summary",
+          "html": "<p>{{ steps.write.output.text }}</p>"
+        }
+      }
+    ]
+  }
+}

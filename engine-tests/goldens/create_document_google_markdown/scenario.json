@@ -1,0 +1,48 @@
+{
+  "_why": "A weekly update written by an Ask AI step becomes a real Google Doc in the company's own Drive, with a PDF link, and the chat is told where it is. The engine checks the resolved config and asks the app (engineCreateDocument) with the title, the Markdown and the connection; it never sees a credential or a host. A later step reads the document's url.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_weekly_doc",
+    "name": "Weekly update document",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the update",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write this week's project update in Markdown with headings and a table of open items."
+        }
+      },
+      {
+        "id": "make_doc",
+        "name": "Make the Google Doc",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Weekly update {{ today_start_date }}",
+          "content": "{{ steps.write.output.text }}",
+          "folder": "https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOp",
+          "also_pdf": true
+        }
+      },
+      {
+        "id": "tell",
+        "name": "Tell the team",
+        "type": "send_message",
+        "config": {
+          "text": "This week's update is ready: {{ steps.make_doc.output.url }}"
+        }
+      }
+    ],
+    "outputs": {
+      "doc_url": "{{ steps.make_doc.output.url }}",
+      "pdf": "{{ steps.make_doc.output.pdf_url }}",
+      "title": "{{ steps.make_doc.output.title }}"
+    }
+  }
+}

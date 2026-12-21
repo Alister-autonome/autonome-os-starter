@@ -1,0 +1,22 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "browser",
+      "url": "https://wttr.in/Melbourne?format=j1",
+      "extract": "Today's forecast for Melbourne: the high and low in \u00b0C, the chance of rain, and one plain sentence on what to expect."
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "forecast": "(what the page says about that)",
+    "read_from": "https://wttr.in/Melbourne?format=j1",
+    "sent": false,
+    "would_send_to": "ops@example.com",
+    "would_send_subject": "Today's weather in Melbourne"
+  }
+}

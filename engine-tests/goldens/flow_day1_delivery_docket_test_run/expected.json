@@ -1,0 +1,60 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "listFiles",
+      "args": [
+        {
+          "folder": "Dockets"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "readFileText",
+      "args": [
+        "dk_1",
+        {
+          "maxChars": 8000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "readFileText",
+      "args": [
+        "dk_2",
+        {
+          "maxChars": 8000
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "FILES",
+      "method": "readFileText",
+      "args": [
+        "dk_3",
+        {
+          "maxChars": 8000
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 435,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

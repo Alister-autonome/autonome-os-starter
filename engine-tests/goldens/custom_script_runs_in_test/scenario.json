@@ -1,0 +1,57 @@
+{
+  "_why": "A test runs custom code (with no network at all, so it can send nothing anywhere) instead of standing in for it, so the steps after it work on its real result: the count counts the rows the code handed back and the loop goes through them, its append held back as a test's write is. Before this the code's stand-in had result: null, the count failed \"must resolve to a list\", and the automatic fix added conditions that couldn't help.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_custom_in_test",
+    "name": "Tidy and add contacts",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_contacts",
+        "name": "List the new contacts",
+        "type": "nango_proxy",
+        "config": { "integration_id": "hubspot", "connection_id": "conn_hubspot", "method": "GET", "path": "/crm/v3/objects/contacts" }
+      },
+      {
+        "id": "tidy",
+        "name": "Tidy the contacts",
+        "type": "custom_script",
+        "config": { "worker": "cs_tidyrows000001", "args": { "rows": "{{ steps.list_contacts.output.body.results }}" } }
+      },
+      {
+        "id": "how_many",
+        "name": "Count the tidied contacts",
+        "type": "count",
+        "config": { "input": "{{ steps.tidy.output.result }}" }
+      },
+      {
+        "id": "append_each",
+        "name": "Add each contact to the sheet",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.tidy.output.result }}",
+          "step": {
+            "id": "append_row",
+            "name": "Add the contact as a row",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheet",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_0001/values/Contacts!A1:append",
+              "body": { "values": [["{{ loop.item.name }}", "{{ loop.item.checked }}"]] }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "tidied": "{{ steps.how_many.output.count }}",
+      "first": "{{ steps.tidy.output.result.0 }}",
+      "rows_held_back": "{{ steps.append_each.output.count }}"
+    }
+  }
+}

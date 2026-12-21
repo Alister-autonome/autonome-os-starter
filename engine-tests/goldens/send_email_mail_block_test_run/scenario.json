@@ -1,0 +1,38 @@
+{
+  "_why": "A test sends nothing: the step shows the email it would send (to, subject, the body, and the sender in words) and whether it would wait for an approval, read from the Mail block's answer for these recipients.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_daily_test",
+    "name": "Daily summary to a client",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the daily summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short summary of today."
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the summary",
+        "type": "send_email",
+        "config": {
+          "sender": "owner",
+          "to": [
+            "client@elsewhere.example"
+          ],
+          "subject": "Today's summary",
+          "html": "<p>{{ steps.write.output.text }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "would": "{{ steps.mail.output.would_send }}",
+      "waits": "{{ steps.mail.output.would_wait_for_approval }}"
+    }
+  }
+}

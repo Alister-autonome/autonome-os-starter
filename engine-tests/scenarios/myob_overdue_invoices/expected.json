@@ -1,0 +1,75 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Invoice",
+      "query": {
+        "$filter": "Status eq 'Open' and BalanceDueAmount gt 0 and Terms/DueDate lt datetime'2026-09-08T00:00:00.000'"
+      },
+      "headers": {
+        "Nango-Proxy-x-myobapi-key": "test-client-id",
+        "Nango-Proxy-x-myobapi-version": "v2"
+      },
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.workshop.example/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.workshop.example",
+        "to": "accounts@example.com",
+        "subject": "URGENT: Northbridge Plant Hire is 80 days overdue",
+        "html": "<p>Northbridge Plant Hire owes 6020.5 across 2 invoice(s). Worst is 80 days overdue.</p>"
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.workshop.example/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.workshop.example",
+        "to": "accounts@example.com",
+        "subject": "Ridgeway Civil -- payment overdue",
+        "html": "<p>Ridgeway Civil owes 9640 across 1 invoice(s). Worst is 38 days overdue.</p>"
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.workshop.example/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.workshop.example",
+        "to": "accounts@example.com",
+        "subject": "Halden Earthworks -- friendly reminder",
+        "html": "<p>Halden Earthworks owes 310.75 across 1 invoice(s). Worst is 7 days overdue.</p>"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "customers_chased": 3
+  }
+}

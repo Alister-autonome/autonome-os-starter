@@ -1,0 +1,28 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Notes refused-by-app",
+      "folder": null,
+      "drive_id": null,
+      "template": null,
+      "replacements": null,
+      "content_chars": 19,
+      "content_head": "# Notes\n\nSome text.",
+      "also_pdf": false
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Google Drive refused while making the Google Doc: this connection isn't allowed to do that (no permission to create files there, or to open that document). Check the folder or template, or reconnect with permission to create files.",
+      "failed_step": "make_doc",
+      "failed_step_name": "Make the Google Doc"
+    }
+  ],
+  "refused_with": "StepError: Google Drive refused while making the Google Doc: this connection isn't allowed to do that (no permission to create files there, or to open that document). Check the folder or template, or reconnect with permission to create files."
+}

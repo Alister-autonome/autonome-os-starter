@@ -1,0 +1,57 @@
+{
+  "_why": "\"Add the file name to each row\": a map with \"flatten\" drops the fields of the item each row came from, so the drafter reached for custom code, whose result came back nested one level too deep and broke the loop after it. \"keep\" copies named fields of each parent item onto every row flattened out of it: here each business card's file name onto every contact read from it. A row that isn't a record is kept as it is.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_cards_with_file",
+    "name": "Business cards with their file",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_new",
+        "name": "List the photos in the cards folder",
+        "type": "nango_proxy",
+        "config": { "integration_id": "google-drive", "connection_id": "conn_drive", "method": "GET", "path": "/drive/v3/files", "query": { "q": "'folder_cards_0001' in parents and trashed = false" } }
+      },
+      {
+        "id": "each_card",
+        "name": "Read each card",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_new.output.body.files }}",
+          "step": {
+            "id": "read_card",
+            "name": "Read the business card",
+            "type": "read_file",
+            "config": {
+              "app": "google",
+              "integration_id": "google-drive",
+              "connection_id": "conn_drive",
+              "file": "{{ loop.item.id }}",
+              "instructions": "One row per person on the card: their name and email.",
+              "columns": ["name", "email"],
+              "output": "rows"
+            }
+          }
+        }
+      },
+      {
+        "id": "all_rows",
+        "name": "Put every card's rows in one list, with its file",
+        "type": "map",
+        "config": {
+          "input": "{{ steps.each_card.output.items }}",
+          "field": "rows",
+          "flatten": true,
+          "keep": { "file_name": "file_name", "kind": "file_type" }
+        }
+      }
+    ],
+    "outputs": {
+      "rows": "{{ steps.all_rows.output.items }}",
+      "count": "{{ steps.all_rows.output.count }}"
+    }
+  }
+}

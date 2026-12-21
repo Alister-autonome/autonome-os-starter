@@ -1,0 +1,33 @@
+[
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "card_ann_0001",
+          "name": "ann.jpg"
+        },
+        {
+          "id": "card_bob_0002",
+          "name": "bob.jpg"
+        },
+        {
+          "id": "card_cat_0003",
+          "name": "cat.jpg"
+        },
+        {
+          "id": "card_dee_0004",
+          "name": "dee.jpg"
+        },
+        {
+          "id": "card_eve_0005",
+          "name": "eve.jpg"
+        }
+      ]
+    }
+  }
+]

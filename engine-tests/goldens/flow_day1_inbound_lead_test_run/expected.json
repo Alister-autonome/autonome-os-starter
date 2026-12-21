@@ -1,0 +1,44 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "ABR",
+      "method": "searchByName",
+      "args": [
+        {
+          "name": "Harbour Cafe",
+          "maxResults": 5
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 166,
+      "json": true
+    },
+    {
+      "kind": "app_call",
+      "binding": "HUBSPOT",
+      "method": "read",
+      "args": [
+        "/crm/v3/objects/contacts/1201",
+        {
+          "properties": "firstname,lastname,jobtitle,company"
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 438,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

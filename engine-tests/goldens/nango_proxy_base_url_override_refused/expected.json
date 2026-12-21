@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "A step tried to set the 'base_url_Override' header on a proxied call. That would send the call, with the connection's login, to a different address. Remove it from the step's 'headers'.",
+      "failed_step": "read",
+      "failed_step_name": "Read files"
+    }
+  ],
+  "refused_with": "StepError: A step tried to set the 'base_url_Override' header on a proxied call. That would send the call, with the connection's login, to a different address. Remove it from the step's 'headers'."
+}

@@ -1,0 +1,31 @@
+{
+  "_why": "A loop that logs a note on each of three contacts, set to skip a record that fails and carry on. The second contact's write is refused; before on_item_failure the whole loop stopped there and the third contact was never done. Pins: all three are tried, the failure is recorded as item 2 (counted from 1, the way a person counts), 'succeeded' is 2, and the run succeeds. A write is never retried by default, so the refused call is made once.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_log_notes",
+    "name": "Log a note on each contact",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "each_contact",
+        "name": "Log the note on each contact",
+        "type": "for_each",
+        "config": {
+          "input": [ { "id": "c1" }, { "id": "c2" }, { "id": "c3" } ],
+          "on_item_failure": "skip",
+          "step": {
+            "id": "log_note",
+            "type": "nango_proxy",
+            "config": { "integration_id": "hubspot", "connection_id": "conn_hs", "method": "POST", "path": "/crm/v3/objects/contacts/{{ loop.item.id }}/notes", "body": { "text": "Called today" } }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "failed": "{{ steps.each_contact.output.failed }}",
+      "succeeded": "{{ steps.each_contact.output.succeeded }}"
+    }
+  }
+}

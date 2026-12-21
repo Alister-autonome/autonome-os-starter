@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "A step tried to set the 'Nango-Proxy-Authorization' header on a proxied call. That reaches the app as 'Authorization', which belongs to the connection -- Nango attaches it. Remove it from the step's 'headers'.",
+      "failed_step": "fetch",
+      "failed_step_name": "Read the invoices"
+    }
+  ],
+  "refused_with": "StepError: A step tried to set the 'Nango-Proxy-Authorization' header on a proxied call. That reaches the app as 'Authorization', which belongs to the connection -- Nango attaches it. Remove it from the step's 'headers'."
+}

@@ -1,0 +1,23 @@
+{
+  "_why": "\"repeat\" on a step with no condition has nothing to wait on: until_clear would send once and never again. The validator refuses it at save; a plan that reached the engine anyway is refused at that step with the same sentence, before anything is claimed or sent, whatever its on_failure says.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_repeat_no_condition",
+    "name": "Always alert",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "send_alert",
+        "name": "Tell the team",
+        "type": "send_message",
+        "repeat": "until_clear",
+        "on_failure": "continue",
+        "config": { "text": "Downpour alert for Bulla" }
+      }
+    ],
+    "outputs": {}
+  }
+}

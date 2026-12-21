@@ -1,0 +1,56 @@
+[
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts"
+    },
+    "status": 200,
+    "body": {
+      "results": [
+        {
+          "id": "c1"
+        },
+        {
+          "id": "c2"
+        },
+        {
+          "id": "c3"
+        }
+      ]
+    },
+    "repeatable": true
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c1"
+    },
+    "status": 404,
+    "body": {
+      "message": "gone"
+    },
+    "repeatable": true
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c2"
+    },
+    "status": 200,
+    "body": {
+      "id": "c2"
+    },
+    "repeatable": true
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts/c3"
+    },
+    "status": 200,
+    "body": {
+      "id": "c3"
+    },
+    "repeatable": true
+  }
+]

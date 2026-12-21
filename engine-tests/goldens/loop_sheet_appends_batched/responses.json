@@ -1,0 +1,15 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 64,
+        "updatedRange": "Log!A2:B65"
+      }
+    }
+  }
+]

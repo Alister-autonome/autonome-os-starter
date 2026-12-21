@@ -1,0 +1,68 @@
+{
+  "_why": "The starts_with operator, wherever an operator is accepted. A model asked to answer ALERT or CLEAR replied 'CLEAR -- no ALERT needed'. Pins: a step condition 'contains ALERT' still matches that reply (the trap, kept as it was), and 'starts_with ALERT' does not; a reply opening with whitespace is read from its first word; a filter with starts_with keeps only the readings that open with ALERT -- not 'alert' in lower case (it is case-sensitive, like contains), not one that merely contains it, and never a number; and a route rule's 'when' accepts it too.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "inputs": { "reply": "CLEAR -- no ALERT needed", "padded": "\n   ALERT: heavy rain at 4pm" },
+  "workflow": {
+    "id": "wf_starts_with",
+    "name": "Which verdict did it give",
+    "version": "1.0.0",
+    "inputs": { "required": ["reply", "padded"] },
+    "steps": [
+      {
+        "id": "by_contains",
+        "name": "Alert if the reply contains ALERT",
+        "type": "send_message",
+        "condition": { "field": "inputs.reply", "operator": "contains", "value": "ALERT" },
+        "config": { "text": "contains matched: {{ inputs.reply }}" }
+      },
+      {
+        "id": "by_starts_with",
+        "name": "Alert if the reply starts with ALERT",
+        "type": "send_message",
+        "condition": { "field": "inputs.reply", "operator": "starts_with", "value": "ALERT" },
+        "config": { "text": "starts_with matched: {{ inputs.reply }}" }
+      },
+      {
+        "id": "padded_reply",
+        "name": "Alert if the padded reply starts with ALERT",
+        "type": "send_message",
+        "condition": { "field": "inputs.padded", "operator": "starts_with", "value": "ALERT" },
+        "config": { "text": "padded matched" }
+      },
+      {
+        "id": "alerts_only",
+        "name": "Keep the readings that open with ALERT",
+        "type": "filter",
+        "config": {
+          "input": [
+            { "site": "Bulla", "summary": "ALERT: 40mm" },
+            { "site": "Sunbury", "summary": "CLEAR, no ALERT needed" },
+            { "site": "Diggers Rest", "summary": "alert: lower case" },
+            { "site": "Keilor", "summary": 5 },
+            { "site": "Tullamarine", "summary": "  ALERT: 25mm" }
+          ],
+          "condition": { "field": "summary", "operator": "starts_with", "value": "ALERT" }
+        }
+      },
+      {
+        "id": "by_rule",
+        "name": "Sort each reading by its verdict",
+        "type": "route",
+        "config": {
+          "input": [ { "site": "Bulla", "summary": "ALERT: 40mm" }, { "site": "Sunbury", "summary": "CLEAR, no ALERT needed" } ],
+          "rules": [
+            { "label": "Alert", "when": { "field": "summary", "operator": "starts_with", "value": "ALERT" }, "step": { "id": "tell_site", "type": "send_message", "config": { "text": "Rain alert at {{ loop.item.site }}" } } }
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "contains": "{{ steps.by_contains.status }}",
+      "starts_with": "{{ steps.by_starts_with.status }}",
+      "padded": "{{ steps.padded_reply.status }}",
+      "kept": "{{ steps.alerts_only.output.items }}",
+      "routed": "{{ steps.by_rule.output.matched }}",
+      "unmatched": "{{ steps.by_rule.output.unmatched }}"
+    }
+  }
+}

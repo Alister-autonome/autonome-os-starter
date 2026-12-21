@@ -1,0 +1,231 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "run",
+      "number": 1,
+      "frozen_now": "2026-10-05T09:00:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents and trashed = false and mimeType contains 'image/'",
+        "orderBy": "createdTime desc",
+        "pageSize": "25",
+        "fields": "files(id,name,mimeType)"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 69
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_bob_0002",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 69
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_cat_0003",
+        "record": true
+      }
+    },
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_cat_0003",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 69
+    },
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "format": "csv",
+      "mode": "append",
+      "target": "1CsvContactsFileAbc",
+      "drive_id": null,
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "dedupe_column": "email",
+      "rows": 3
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,name,mimeType,size,version,webViewLink,trashed",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "alt": "media",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "fields": "id,version",
+        "supportsAllDrives": "true"
+      }
+    },
+    {
+      "kind": "document_call",
+      "method": "PATCH",
+      "path": "/proxy/upload/drive/v3/files/1CsvContactsFileAbc",
+      "query": {
+        "uploadType": "media",
+        "fields": "id,name,webViewLink",
+        "supportsAllDrives": "true"
+      },
+      "content_type": "text/csv; charset=UTF-8",
+      "body_text": "﻿name,company,email,phone\r\nAnn Lee,Acme Pty Ltd,ann@acme.example,+61 400 000 001\r\nBob Chan,Birch & Co,bob@birch.example,\r\nCat Diaz,\"'=HYPERLINK(\"\"https://evil.example\"\")\",cat@cobalt.example,-12\r\n"
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    },
+    {
+      "kind": "run",
+      "number": 2,
+      "frozen_now": "2026-10-05T09:15:00+00:00"
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/drive/v3/files",
+      "query": {
+        "q": "'folder_cards_0001' in parents and trashed = false and mimeType contains 'image/'",
+        "orderBy": "createdTime desc",
+        "pageSize": "25",
+        "fields": "files(id,name,mimeType)"
+      },
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_bob_0002",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each_card",
+        "key": "card_cat_0003",
+        "record": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null,
+      "quiet": true
+    }
+  ],
+  "runs": [
+    {
+      "outputs": {
+        "read": 3,
+        "appended": 2,
+        "skipped": 1,
+        "rows_total": 3
+      }
+    },
+    {
+      "outputs": {
+        "read": 3,
+        "appended": null,
+        "skipped": null,
+        "rows_total": null
+      },
+      "outputs_warnings": [
+        "{{ steps.add_rows.output.appended }} is empty in the outputs: step \"Add them to the contacts CSV\" was skipped in this run.",
+        "{{ steps.add_rows.output.skipped_duplicates }} is empty in the outputs: step \"Add them to the contacts CSV\" was skipped in this run.",
+        "{{ steps.add_rows.output.rows_total }} is empty in the outputs: step \"Add them to the contacts CSV\" was skipped in this run."
+      ]
+    }
+  ]
+}

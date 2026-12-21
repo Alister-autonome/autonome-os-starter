@@ -1,0 +1,27 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 21,
+      "json": true
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 34
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "title": "Excavator hire",
+    "count": [
+      "a",
+      "b"
+    ]
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "_why": "Skip rows already in the file: with dedupe_column \"email\", a row whose email (trimmed, capitals ignored) is already in the file's Email column -- matched to the column by name, capitals ignored -- or earlier in the same batch is skipped and counted; a blank email is never a repeat. The header stays the file's own (Name, Email).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Again",
+        "email": " ANN@Acme.example "
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      },
+      {
+        "name": "Bob Two",
+        "email": "BOB@birch.example"
+      },
+      {
+        "name": "No Email",
+        "email": ""
+      },
+      {
+        "name": "Cat Diaz",
+        "email": "cat@cobalt.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_dedupe",
+    "name": "Contacts, no repeats",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}",
+          "columns": [
+            "name",
+            "email"
+          ],
+          "dedupe_column": "email"
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}"
+    }
+  }
+}

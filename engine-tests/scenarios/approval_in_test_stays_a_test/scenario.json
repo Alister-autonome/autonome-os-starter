@@ -1,0 +1,80 @@
+{
+  "_why": "A test that reaches an approval used to report an ordinary pause, so the app filed a real approval request, emailed and carded the admins, and approving it finished the run for real: the emails a test exists not to send went out. This pins that a dry run reports its pause as a test (dry_run: true), so the app files it as a test's approval, tells nobody, and resumes it as a test. Nothing after the approval runs. It also pins that the run's test-time options go back with the pause (run_options: this test caps each loop at one record), so the resume passes them again: before engine 2026.09.27.5 a \"Run for real, once\" that paused at an approval carried on over every record once approved.",
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_approval_in_test",
+    "name": "Overdue reminders, with a check first",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "name": "Fetch open invoices from MYOB",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "derive_overdue_days",
+        "name": "Work out days overdue",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "fields": [
+            {
+              "name": "days_overdue",
+              "days_since": "Terms.DueDate"
+            },
+            {
+              "name": "customer",
+              "copy": "Customer.Name"
+            }
+          ]
+        }
+      },
+      {
+        "id": "overdue",
+        "name": "Keep invoices more than 30 days overdue",
+        "type": "filter",
+        "config": {
+          "input": "{{ steps.derive_overdue_days.output.items }}",
+          "condition": {
+            "field": "days_overdue",
+            "operator": "gt",
+            "value": 30
+          }
+        }
+      },
+      {
+        "id": "check_first",
+        "name": "Ask before sending reminders",
+        "type": "await_approval",
+        "config": {
+          "prompt": "Send reminders to {{ steps.overdue.output.count }} customers? The first is {{ steps.overdue.output.items.0.customer }}."
+        }
+      },
+      {
+        "id": "send_reminders",
+        "name": "Email accounts the overdue list",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn-mg",
+          "domain": "mg.workshop.example",
+          "to": "accounts@example.com",
+          "subject": "Overdue reminders",
+          "html": "<p>{{ steps.overdue.output.count }} customers are overdue.</p>"
+        }
+      }
+    ]
+  },
+  "dry_run": true,
+  "for_each_limit": 1
+}

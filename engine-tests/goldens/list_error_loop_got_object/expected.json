@@ -1,0 +1,23 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Step \"Add each contact to the sheet\" needs a list in its \"input\" ({{ steps.list_contacts.output.body }}), but got an object with the fields \"results\" and \"paging\". The list is inside it: point \"input\" at {{ steps.list_contacts.output.body.results }}.",
+      "failed_step": "append_each",
+      "failed_step_name": "Add each contact to the sheet"
+    }
+  ],
+  "refused_with": "StepError: Step \"Add each contact to the sheet\" needs a list in its \"input\" ({{ steps.list_contacts.output.body }}), but got an object with the fields \"results\" and \"paging\". The list is inside it: point \"input\" at {{ steps.list_contacts.output.body.results }}."
+}

@@ -1,0 +1,40 @@
+{
+  "_why": "An \"until_clear\" alert with a fallback. When the post fails but its fallback tells the team, the hold the post claimed is KEPT: a send that is down must not turn into the fallback every ten minutes. Run 1: Slack answers 500, the Teams fallback posts, the hold stays. Run 2: still raining, held, skipped -- no post, no fallback. Run 3: clear, the hold is cleared. Run 4: raining again, Slack fails and so does the fallback (a second Slack channel), so the hold is given back and the run fails. Run 5: raining, the claim finds nothing held and the post works.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00", "inputs": { "verdict": "ALERT: 32mm" } },
+    { "frozen_now": "2026-10-01T06:10:00", "inputs": { "verdict": "ALERT: 30mm" } },
+    { "frozen_now": "2026-10-01T06:20:00", "inputs": { "verdict": "CLEAR" } },
+    { "frozen_now": "2026-10-01T06:30:00", "inputs": { "verdict": "ALERT: 41mm" } },
+    { "frozen_now": "2026-10-01T06:40:00", "inputs": { "verdict": "ALERT: 41mm" } }
+  ],
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_fallback",
+    "name": "Bulla downpour alert with a fallback",
+    "version": "1.0.0",
+    "inputs": { "required": ["verdict"] },
+    "steps": [
+      {
+        "id": "post_alert",
+        "name": "Post the downpour alert in #site-ops",
+        "type": "nango_proxy",
+        "condition": { "field": "inputs.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "until_clear",
+        "on_failure": "fallback",
+        "config": { "integration_id": "slack", "connection_id": "conn_slack", "method": "POST", "path": "/chat.postMessage", "body": { "channel": "site-ops", "text": "Downpour alert for Bulla: {{ inputs.verdict }}" } }
+      },
+      {
+        "id": "post_alert_fallback",
+        "name": "Post it in #site-ops-backup instead",
+        "type": "nango_proxy",
+        "config": { "integration_id": "slack", "connection_id": "conn_slack", "method": "POST", "path": "/chat.postEphemeral", "body": { "channel": "site-ops-backup", "text": "Couldn't post in #site-ops. Downpour alert for Bulla: {{ inputs.verdict }}" } }
+      }
+    ],
+    "outputs": {
+      "alert": "{{ steps.post_alert }}"
+    }
+  }
+}

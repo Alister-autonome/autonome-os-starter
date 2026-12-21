@@ -1,0 +1,16 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append"
+    },
+    "status": 429,
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:123456'.",
+        "status": "RESOURCE_EXHAUSTED"
+      }
+    }
+  }
+]

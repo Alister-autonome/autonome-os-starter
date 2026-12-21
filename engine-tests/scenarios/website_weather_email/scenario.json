@@ -1,0 +1,51 @@
+{
+  "_why": "The starter recipe 'Check the weather and email it', as a test run: browser_render reads the forecast page with an 'extract' instruction and the app answers with the page and just the part asked for; the email is built from steps.read_forecast.output.extracted and, because this is a test, is shown rather than sent. Pins: the city from the run's inputs lands in the URL and the instruction, the instruction reaches the app's /browser callback, the output carries 'extracted', and a dry run still reads the page (reading has no side effect) but sends nothing. The sender (integration, connection, domain) stands in for the one the app fills from the company's default sender at run time.",
+  "frozen_now": "2026-09-27T07:00:00",
+  "dry_run": true,
+  "inputs": {
+    "city": "Melbourne",
+    "email": "ops@example.com"
+  },
+  "workflow": {
+    "id": "wf_weather_email",
+    "name": "Check the weather and email it",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "city",
+        "email"
+      ]
+    },
+    "steps": [
+      {
+        "id": "read_forecast",
+        "name": "Read today's forecast",
+        "type": "browser_render",
+        "config": {
+          "url": "https://wttr.in/{{ inputs.city }}?format=j1",
+          "extract": "Today's forecast for {{ inputs.city }}: the high and low in °C, the chance of rain, and one plain sentence on what to expect."
+        }
+      },
+      {
+        "id": "email_forecast",
+        "name": "Email the forecast",
+        "type": "send_email",
+        "config": {
+          "integration_id": "mailgun-autonome",
+          "connection_id": "conn_mg",
+          "domain": "mg.workshop.example",
+          "to": "{{ inputs.email }}",
+          "subject": "Today's weather in {{ inputs.city }}",
+          "html": "<p>{{ steps.read_forecast.output.extracted }}</p><p>Read from {{ steps.read_forecast.output.url }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "forecast": "{{ steps.read_forecast.output.extracted }}",
+      "read_from": "{{ steps.read_forecast.output.url }}",
+      "sent": "{{ steps.email_forecast.output.sent }}",
+      "would_send_to": "{{ steps.email_forecast.output.would_send.to }}",
+      "would_send_subject": "{{ steps.email_forecast.output.would_send.subject }}"
+    }
+  }
+}

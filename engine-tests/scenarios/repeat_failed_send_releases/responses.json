@@ -1,0 +1,4 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 500, "body": { "ok": false, "error": "internal_error" } },
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 200, "body": { "ok": true, "ts": "1727762400.000100" } }
+]

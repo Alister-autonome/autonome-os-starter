@@ -1,0 +1,50 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/api.xro/2.0/Invoices",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/api.xro/2.0/Invoices",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/api.xro/2.0/Invoices/i1/History",
+      "query": null,
+      "headers": {},
+      "json": {
+        "HistoryRecords": [
+          {
+            "Details": "Checked"
+          }
+        ]
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "invoices": [
+      {
+        "InvoiceID": "i1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "browser",
+      "url": "https://unreadable.example/melbourne",
+      "extract": "Today's high and low in \u00b0C and the chance of rain."
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Couldn't find what this step asks for on unreadable.example. The page shows only a title and share links.",
+      "failed_step": "read_forecast",
+      "failed_step_name": "Read today's forecast"
+    }
+  ],
+  "refused_with": "StepError: Couldn't find what this step asks for on unreadable.example. The page shows only a title and share links."
+}

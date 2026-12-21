@@ -1,0 +1,53 @@
+{
+  "_why": "Formula injection: a CSV cell a spreadsheet may run as a formula, from text somebody else wrote (a scanned card, a form). Guarded with a leading ': one starting = @ tab or CR (after leading spaces, so ' =1+1' too), a fullwidth ＝ ＋ － ＠, and one starting + or - that isn't plainly a number or a phone number ('+cmd|...', '-2+3+cmd|...'). Left alone so a contact list stays readable: '+61 412 345 678', '(03) 9000 1234', '-12', and a JS number. OneDrive this time: a .csv PUT by path.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "rows": [
+      {
+        "name": "=1+1",
+        "plus": "+cmd|' /C calc'!A0",
+        "minus": "-2+3+cmd|' /C calc'!A0",
+        "sum": "@SUM(1)",
+        "spaced": " =1+1",
+        "wide": "＝1+1",
+        "tab": "\tlead",
+        "cr": "\rcarriage",
+        "phone": "+61 412 345 678",
+        "landline": "(03) 9000 1234",
+        "code": "-12",
+        "number": -12,
+        "ok": "plain"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_evil",
+    "name": "Save untrusted rows as a CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "rows"
+      ]
+    },
+    "steps": [
+      {
+        "id": "save_csv",
+        "name": "Save them as a CSV",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "title": "Untrusted rows",
+          "format": "csv",
+          "rows": "{{ inputs.rows }}",
+          "folder": "/Imports"
+        }
+      }
+    ],
+    "outputs": {
+      "rows": "{{ steps.save_csv.output.rows }}"
+    }
+  }
+}

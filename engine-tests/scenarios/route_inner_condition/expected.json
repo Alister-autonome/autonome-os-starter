@@ -1,0 +1,84 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "thank",
+        "key": "1",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.example.com/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.example.com",
+        "to": "ada@example.com",
+        "subject": "Thanks, Ada",
+        "html": "<p>Thanks for joining us, Ada.</p>"
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "thank",
+        "key": "3",
+        "record": true
+      }
+    },
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/v3/mg.example.com/messages",
+      "query": null,
+      "headers": {
+        "Nango-Proxy-Content-Type": "application/x-www-form-urlencoded"
+      },
+      "json": null,
+      "form": {
+        "from": "no-reply@mg.example.com",
+        "to": "cy@example.com",
+        "subject": "Thanks, Cy",
+        "html": "<p>Thanks for joining us, Cy.</p>"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "items": [
+      {
+        "rule": "Everyone",
+        "output": {
+          "sent": true,
+          "mailgun_id": "<m@mg>"
+        }
+      },
+      {
+        "status": "skipped",
+        "reason": "condition_not_met",
+        "rule": "Everyone"
+      },
+      {
+        "rule": "Everyone",
+        "output": {
+          "sent": true,
+          "mailgun_id": "<m@mg>"
+        }
+      }
+    ],
+    "matched": {
+      "Everyone": 2
+    }
+  }
+}

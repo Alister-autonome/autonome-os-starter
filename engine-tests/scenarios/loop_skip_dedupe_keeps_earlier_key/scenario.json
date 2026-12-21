@@ -1,0 +1,30 @@
+{
+  "_why": "\"Run for real, once\" with skip-duplicates runs an item whose key an EARLIER run recorded. If that item fails, the key is not this run's to give back: it used to be released, so the next scheduled run did the item a second time. Run 1 (skip_dedupe): item a (recorded before) fails and its key stays; item b (new) fails and the key this run claimed is released; item c (new) works. Run 2 (a schedule): a is still a duplicate, b runs again and works, c is a duplicate.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "dedupe_seen": [["note_each", "a"]],
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00", "skip_dedupe": true },
+    { "frozen_now": "2026-10-01T07:00:00", "skip_dedupe": false }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_loop_skip_dedupe",
+    "name": "Note each overdue invoice",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "note_each",
+        "name": "Add a note to each overdue invoice",
+        "type": "for_each",
+        "config": {
+          "input": [ { "id": "a" }, { "id": "b" }, { "id": "c" } ],
+          "dedupe_key": "{{ loop.item.id }}",
+          "on_item_failure": "skip",
+          "step": { "id": "add_note", "type": "nango_proxy", "config": { "integration_id": "xero", "connection_id": "conn_x", "method": "POST", "path": "/api.xro/2.0/Invoices/{{ loop.item.id }}/History", "body": { "HistoryRecords": [ { "Details": "Chased" } ] } } }
+        }
+      }
+    ],
+    "outputs": { "result": "{{ steps.note_each.output }}" }
+  }
+}

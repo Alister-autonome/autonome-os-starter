@@ -1,0 +1,27 @@
+[
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Sydney!A:B:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    },
+    "repeatable": true
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_log_0001/values/Perth!A:B:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 1
+      }
+    }
+  }
+]

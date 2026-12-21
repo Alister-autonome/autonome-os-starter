@@ -1,0 +1,18 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.8",
+  "calls": [
+    {
+      "kind": "custom_step",
+      "worker": "cs_errorresult001"
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "The custom step couldn't do its job: missing inputs.scans: there was no list of scans to tidy",
+      "failed_step": "tidy",
+      "failed_step_name": "Tidy the scans"
+    }
+  ],
+  "refused_with": "StepError: The custom step couldn't do its job: missing inputs.scans: there was no list of scans to tidy"
+}

@@ -1,0 +1,29 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "would": {
+      "app": "google",
+      "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+      "rows": 2,
+      "preview": "name,company,email\nCat Diaz,\"'=HYPERLINK(\"\"https://evil.example\"\")\",cat@cobalt.example\nDee Ng,Delta Labs,dee@delta.example",
+      "columns": [
+        "name",
+        "company",
+        "email"
+      ],
+      "dedupe_column": "email"
+    },
+    "url": "(filled in when this runs for real)"
+  },
+  "outputs_assumed": [
+    "steps.add_rows.output.url"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.10.02.1",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "web_find's \"topics\" lists up to 4 of: developer, programming, open_source, web, ai, research, infrastructure, startups, tech_news, knowledge",
+      "failed_step": "find",
+      "failed_step_name": "Find gossip"
+    }
+  ],
+  "refused_with": "StepError: web_find's \"topics\" lists up to 4 of: developer, programming, open_source, web, ai, research, infrastructure, startups, tech_news, knowledge"
+}

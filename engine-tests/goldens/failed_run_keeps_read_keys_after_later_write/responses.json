@@ -1,0 +1,108 @@
+[
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "card_ann_0001",
+          "name": "ann.jpg"
+        },
+        {
+          "id": "card_bob_0002",
+          "name": "bob.jpg"
+        },
+        {
+          "id": "card_cat_0003",
+          "name": "cat.jpg"
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files"
+    },
+    "status": 200,
+    "body": {
+      "files": [
+        {
+          "id": "card_bob_0002",
+          "name": "bob.jpg"
+        },
+        {
+          "id": "card_cat_0003",
+          "name": "cat.jpg"
+        }
+      ]
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:D:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 3
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "POST",
+      "path": "/proxy/v4/spreadsheets/sheet_contacts_0001/values/Contacts!A:D:append"
+    },
+    "status": 200,
+    "body": {
+      "updates": {
+        "updatedRows": 2
+      }
+    }
+  },
+  {
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_ann_0001"
+    },
+    "status": 200,
+    "body": {
+      "id": "card_ann_0001"
+    }
+  },
+  {
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_bob_0002"
+    },
+    "status": 500,
+    "body": {
+      "error": "backend"
+    }
+  },
+  {
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_bob_0002"
+    },
+    "status": 200,
+    "body": {
+      "id": "card_bob_0002"
+    }
+  },
+  {
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/drive/v3/files/card_cat_0003"
+    },
+    "status": 200,
+    "body": {
+      "id": "card_cat_0003"
+    }
+  }
+]

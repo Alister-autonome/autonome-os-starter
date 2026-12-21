@@ -1,0 +1,46 @@
+{
+  "_why": "In a TEST nothing is made: the document step reaches neither the app nor the drive, its output is a stand-in ({dry_run, app, title, would_create: name, folder, first lines}), a later message that uses the document's link is held back with the placeholder in it, and the plan's output reading the url reads '(filled in when this runs for real)'.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_weekly_doc_test",
+    "name": "Weekly update document",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the update",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write this week's project update in Markdown."
+        }
+      },
+      {
+        "id": "make_doc",
+        "name": "Make the Google Doc",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "title": "Weekly update {{ today_start_date }}",
+          "content": "# Weekly update\n\nEverything on track.\n\n- Item one\n- Item two\n\n{{ steps.write.output.text }}"
+        }
+      },
+      {
+        "id": "tell",
+        "name": "Tell the team",
+        "type": "send_message",
+        "config": {
+          "text": "This week's update is ready: {{ steps.make_doc.output.url }}"
+        }
+      }
+    ],
+    "outputs": {
+      "doc_url": "{{ steps.make_doc.output.url }}",
+      "would": "{{ steps.make_doc.output.would_create }}",
+      "told": "{{ steps.tell.output.would_send.text }}"
+    }
+  }
+}

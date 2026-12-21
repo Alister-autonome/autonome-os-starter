@@ -1,0 +1,41 @@
+{
+  "_why": "A for_each pointed at an object that HOLDS the list (here the whole answer body, whose list is under \"results\"; in a real person's plan, a custom step's {result: [...]}). It used to fail \"for_each: config.input must resolve to a list\", which nobody could act on, and the AI fix added conditions that couldn't help. Now the sentence names the step by its canvas name, the reference, what it got instead and where the list is: \"point \"input\" at {{ steps.list_contacts.output.body.results }}\". Nothing is sent.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_list_error_object",
+    "name": "Contacts to the sheet",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "list_contacts",
+        "name": "List the new contacts",
+        "type": "nango_proxy",
+        "config": { "integration_id": "hubspot", "connection_id": "conn_hubspot", "method": "GET", "path": "/crm/v3/objects/contacts" }
+      },
+      {
+        "id": "append_each",
+        "name": "Add each contact to the sheet",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.list_contacts.output.body }}",
+          "step": {
+            "id": "append_row",
+            "name": "Add the contact as a row",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheet",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_0001/values/Contacts!A1:append",
+              "body": { "values": [["{{ loop.item.name }}"]] }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

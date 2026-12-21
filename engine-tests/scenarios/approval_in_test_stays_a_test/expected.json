@@ -1,0 +1,35 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/Sale/Invoice",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "pause",
+      "step_id": "check_first",
+      "prompt": "Send reminders to 2 customers? The first is Smith & Sons.",
+      "dry_run": true,
+      "run_options": {
+        "for_each_limit": 1,
+        "skip_dedupe": false,
+        "timezone": "UTC"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "paused",
+      "error": null
+    }
+  ],
+  "outputs": null,
+  "paused": {
+    "step_id": "check_first",
+    "prompt": "Send reminders to 2 customers? The first is Smith & Sons."
+  }
+}

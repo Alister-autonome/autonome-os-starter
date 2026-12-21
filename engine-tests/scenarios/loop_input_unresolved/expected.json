@@ -1,0 +1,22 @@
+{
+  "engine_version": "2026.10.05.1",
+  "calls": [
+    {
+      "kind": "message",
+      "text": "The rows couldn't be sorted today.",
+      "title": null
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "each_row": "There's no step \"rows\" in this plan, so {{ steps.rows.output.items }} couldn't be filled in. Check the step id in this reference.",
+    "sort_rows": "This run wasn't given an input called \"rows\", so {{ inputs.rows }} couldn't be filled in.",
+    "fallback_sent": true,
+    "each_customer": "Every record this loop tried failed (1 of 1), so it stopped here. The first one, item 1: its duplicate key couldn't be worked out. The record this loop is on has no \"id\", so {{ loop.item.id }} couldn't be filled in.",
+    "use_hook": "Step \"Post to <url>\" was skipped in this run, so {{ steps.hook.output.sent }} couldn't be filled in. Give this step the same condition, or check the value exists before using it."
+  }
+}

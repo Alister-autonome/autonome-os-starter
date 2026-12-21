@@ -1,0 +1,47 @@
+{
+  "_why": "Inside a loop nothing can wait for an approval, so an email to someone outside the company fails that item with a sentence saying what to do instead; the item for someone inside the company is sent.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_loop_mail",
+    "name": "Email each person",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "people",
+        "name": "Read the people to email",
+        "type": "app_call",
+        "config": {
+          "binding": "BOARD",
+          "method": "listCards",
+          "args": [
+            {
+              "column": "incoming"
+            }
+          ]
+        }
+      },
+      {
+        "id": "each",
+        "name": "Email each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.people.output.result }}",
+          "step": {
+            "id": "one",
+            "name": "Email one person",
+            "type": "send_email",
+            "config": {
+              "sender": "company",
+              "to": "{{ loop.item.email }}",
+              "subject": "Hello",
+              "html": "<p>Hello {{ loop.item.name }}</p>"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

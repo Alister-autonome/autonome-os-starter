@@ -1,0 +1,14 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.4",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "create_document's \"target\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive or OneDrive is written to. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.<field> }}).",
+      "failed_step": "add_rows",
+      "failed_step_name": "Add them to the contacts CSV"
+    }
+  ],
+  "refused_with": "StepError: create_document's \"target\" can't come from a run's inputs or anything but an earlier step: a webhook or a form could then choose which file in somebody's Drive or OneDrive is written to. Pick it here, or take it whole from an earlier step ({{ steps.<id>.output.<field> }}) or the record a loop is on ({{ loop.item.<field> }})."
+}

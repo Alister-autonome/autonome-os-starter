@@ -1,0 +1,153 @@
+{
+  "_why": "The workflow this platform has been fighting all week, frozen so it can never silently change. Reads open MYOB invoices past their due date, works out how many days each one is overdue, groups them by customer, then routes each customer to a different email depending on how late they are. It exercises nango_proxy with per-provider headers, the _naive time token MYOB's OData filters require, derive, aggregate, route, for_each pacing, and a templated email -- which between them is most of the engine.",
+  "frozen_now": "2026-09-08T09:15:00",
+  "inputs": {},
+  "connection_metadata": {
+    "myob-acmefleet": {
+      "reminder_days": 30
+    }
+  },
+  "provider_headers": {
+    "myob-acmefleet": {
+      "x-myobapi-key": "test-client-id",
+      "x-myobapi-version": "v2"
+    }
+  },
+  "workflow": {
+    "id": "wf_myob_overdue",
+    "name": "Daily overdue chase",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob-acmefleet",
+          "connection_id": "conn_acmefleet",
+          "method": "GET",
+          "path": "/Sale/Invoice",
+          "query": {
+            "$filter": "Status eq 'Open' and BalanceDueAmount gt 0 and Terms/DueDate lt datetime'{{ today_start_naive }}'"
+          }
+        }
+      },
+      {
+        "id": "derive_overdue_days",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "fields": [
+            {
+              "name": "days_overdue",
+              "days_since": "Terms.DueDate"
+            },
+            {
+              "name": "customer",
+              "copy": "Customer.Name"
+            },
+            {
+              "name": "balance",
+              "copy": "BalanceDueAmount"
+            }
+          ]
+        }
+      },
+      {
+        "id": "per_customer",
+        "type": "aggregate",
+        "config": {
+          "input": "{{ steps.derive_overdue_days.output.items }}",
+          "group_by": "customer",
+          "measures": [
+            {
+              "name": "total_owing",
+              "sum": "balance"
+            },
+            {
+              "name": "worst_days_overdue",
+              "max": "days_overdue"
+            },
+            {
+              "name": "invoice_count",
+              "count": true
+            }
+          ]
+        }
+      },
+      {
+        "id": "route_by_lateness",
+        "type": "route",
+        "config": {
+          "input": "{{ steps.per_customer.output.groups }}",
+          "max_per_second": 4,
+          "rules": [
+            {
+              "label": "Over 60 days",
+              "when": {
+                "field": "worst_days_overdue",
+                "operator": "gt",
+                "value": 60
+              },
+              "step": {
+                "id": "send_reminder",
+                "type": "send_email",
+                "config": {
+                  "integration_id": "mailgun-autonome",
+                  "connection_id": "conn_mailgun",
+                  "to": "accounts@example.com",
+                  "subject": "URGENT: {{ loop.item.key }} is {{ loop.item.worst_days_overdue }} days overdue",
+                  "html": "<p>{{ loop.item.key }} owes {{ loop.item.total_owing }} across {{ loop.item.invoice_count }} invoice(s). Worst is {{ loop.item.worst_days_overdue }} days overdue.</p>",
+                  "domain": "mg.workshop.example"
+                }
+              }
+            },
+            {
+              "label": "Over 30 days",
+              "when": {
+                "field": "worst_days_overdue",
+                "operator": "gt",
+                "value": 30
+              },
+              "step": {
+                "id": "send_reminder",
+                "type": "send_email",
+                "config": {
+                  "integration_id": "mailgun-autonome",
+                  "connection_id": "conn_mailgun",
+                  "to": "accounts@example.com",
+                  "subject": "{{ loop.item.key }} -- payment overdue",
+                  "html": "<p>{{ loop.item.key }} owes {{ loop.item.total_owing }} across {{ loop.item.invoice_count }} invoice(s). Worst is {{ loop.item.worst_days_overdue }} days overdue.</p>",
+                  "domain": "mg.workshop.example"
+                }
+              }
+            },
+            {
+              "label": "Recently due",
+              "when": {
+                "operator": "always"
+              },
+              "step": {
+                "id": "send_reminder",
+                "type": "send_email",
+                "config": {
+                  "integration_id": "mailgun-autonome",
+                  "connection_id": "conn_mailgun",
+                  "to": "accounts@example.com",
+                  "subject": "{{ loop.item.key }} -- friendly reminder",
+                  "html": "<p>{{ loop.item.key }} owes {{ loop.item.total_owing }} across {{ loop.item.invoice_count }} invoice(s). Worst is {{ loop.item.worst_days_overdue }} days overdue.</p>",
+                  "domain": "mg.workshop.example"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "customers_chased": "{{ steps.route_by_lateness.output.count }}"
+    }
+  }
+}

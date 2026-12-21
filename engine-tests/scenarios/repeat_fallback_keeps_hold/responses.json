@@ -1,0 +1,7 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 500, "body": { "ok": false, "error": "internal_error" } },
+  { "match": { "method": "POST", "path": "/proxy/chat.postEphemeral" }, "status": 200, "body": { "ok": true } },
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 500, "body": { "ok": false, "error": "internal_error" } },
+  { "match": { "method": "POST", "path": "/proxy/chat.postEphemeral" }, "status": 500, "body": { "ok": false, "error": "internal_error" } },
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 200, "body": { "ok": true, "ts": "1727764800.000100" } }
+]

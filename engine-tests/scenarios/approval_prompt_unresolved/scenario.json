@@ -1,0 +1,43 @@
+{
+  "_why": "An approval exists to stop a run safely, so its wording can never be the reason a run fails instead of pausing. Here the prompt refers to a step that was skipped (its condition didn't pass), so the reference has nothing to resolve to. The engine falls back to the prompt as written and still pauses -- the approver sees braces, which is a wording bug a person can fix, rather than a failed run nobody was asked about.",
+  "frozen_now": "2026-09-09T09:15:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_approval_unresolved",
+    "name": "Approval whose question names a skipped step",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "fetch_invoices",
+        "name": "Fetch open invoices from MYOB",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "myob",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/Sale/Invoice"
+        }
+      },
+      {
+        "id": "count_big",
+        "name": "Count invoices (only if MYOB answered with an error)",
+        "type": "count",
+        "condition": { "field": "steps.fetch_invoices.output.status", "operator": "eq", "value": 500 },
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}"
+        }
+      },
+      {
+        "id": "check_first",
+        "name": "Ask before carrying on",
+        "type": "await_approval",
+        "config": {
+          "prompt": "Carry on with {{ steps.count_big.output.count }} invoices?"
+        }
+      }
+    ]
+  }
+}

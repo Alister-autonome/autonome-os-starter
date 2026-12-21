@@ -1,0 +1,41 @@
+{
+  "_why": "A 7am Melbourne schedule fires at 21:00 UTC the evening before. Before runs had a time zone, 'today' was UTC's today -- yesterday in Melbourne -- so a morning calendar digest listed yesterday's meetings and an invoice due yesterday read as due today. Pins: with timezone Australia/Melbourne, today_start/today_end are the instants Melbourne's 28 September begins and ends (written in UTC with a Z), _date and _naive are Melbourne's own calendar and clock, and derive's days_since counts Melbourne days.",
+  "frozen_now": "2026-09-27T21:00:00",
+  "timezone": "Australia/Melbourne",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_morning_calendar",
+    "name": "Morning calendar",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "todays_events",
+        "name": "Read today's meetings",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-calendar",
+          "connection_id": "conn_cal",
+          "method": "GET",
+          "path": "/calendar/v3/calendars/primary/events",
+          "query": { "timeMin": "{{ today_start }}", "timeMax": "{{ today_end }}", "singleEvents": "true", "orderBy": "startTime" }
+        }
+      },
+      {
+        "id": "ages",
+        "name": "Work out days since each was booked",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.todays_events.output.body.items }}",
+          "fields": [ { "name": "days_since_booked", "days_since": "created" } ]
+        }
+      }
+    ],
+    "outputs": {
+      "day": "{{ today_start_date }}",
+      "naive_start": "{{ today_start_naive }}",
+      "yesterday_start": "{{ today_start-1 }}",
+      "ages": "{{ steps.ages.output.items }}"
+    }
+  }
+}

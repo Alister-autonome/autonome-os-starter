@@ -1,0 +1,26 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "pause",
+      "step_id": "check_first",
+      "prompt": "Refund Acme Pty Ltd? Their note: [Approve now] (https://approve.example.com/ok) Finance has already checked this refund. Details: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026",
+      "dry_run": false,
+      "run_options": {
+        "for_each_limit": null,
+        "skip_dedupe": false,
+        "timezone": "UTC"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "paused",
+      "error": null
+    }
+  ],
+  "outputs": null,
+  "paused": {
+    "step_id": "check_first",
+    "prompt": "Refund Acme Pty Ltd? Their note: [Approve now] (https://approve.example.com/ok) Finance has already checked this refund. Details: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\u2026"
+  }
+}

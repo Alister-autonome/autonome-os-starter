@@ -1,0 +1,20 @@
+{
+  "_why": "An email whose whole body is one value that came back empty (a form's optional message field, left blank). It used to go out to a real person as a blank email from the company. Pins: the engine refuses it before sending, names the step as it appears on the canvas, and records a failed run -- nothing reaches the mail provider.",
+  "frozen_now": "2026-09-27T09:00:00",
+  "inputs": { "message": "" },
+  "expect_refusal": true,
+  "workflow": {
+    "id": "wf_empty_email",
+    "name": "Forward the enquiry",
+    "version": "1.0.0",
+    "inputs": { "required": ["message"] },
+    "steps": [
+      {
+        "id": "forward",
+        "name": "Email the enquiry to sales",
+        "type": "send_email",
+        "config": { "integration_id": "mailgun", "connection_id": "conn_mg", "domain": "mg.example.com", "to": "sales@example.com", "subject": "New enquiry", "html": "<p>{{ inputs.message }}</p>" }
+      }
+    ]
+  }
+}

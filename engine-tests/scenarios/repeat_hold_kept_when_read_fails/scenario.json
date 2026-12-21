@@ -1,0 +1,37 @@
+{
+  "_why": "A held \"until_clear\" alert whose feed fails. The alert was sent earlier (its hold is already recorded). Run 1: the feed answers 404 (carry on without it), so the condition reads a step that failed and comes out false -- but nobody has seen the rain stop, so the hold is NOT released and no release call is made. Run 2: the feed is back and still says ALERT, the hold is still there, and the alert is skipped as waiting_until_clear instead of going out a second time.",
+  "frozen_now": "2026-10-01T06:00:00",
+  "timezone": "Australia/Melbourne",
+  "dedupe_seen": [["send_alert", "hold|send_alert"]],
+  "runs": [
+    { "frozen_now": "2026-10-01T06:00:00" },
+    { "frozen_now": "2026-10-01T06:10:00" }
+  ],
+  "inputs": {},
+  "workflow": {
+    "id": "wf_bulla_feed_down",
+    "name": "Bulla downpour alert",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "read_feed",
+        "name": "Read the rain outlook for Bulla",
+        "type": "nango_proxy",
+        "on_failure": "continue",
+        "config": { "integration_id": "weatherzone", "connection_id": "conn_wz", "method": "GET", "path": "/v1/locations/bulla/rain" }
+      },
+      {
+        "id": "send_alert",
+        "name": "Tell the team a downpour is coming",
+        "type": "send_message",
+        "condition": { "field": "steps.read_feed.output.body.verdict", "operator": "starts_with", "value": "ALERT" },
+        "repeat": "until_clear",
+        "config": { "text": "Downpour alert for Bulla: {{ steps.read_feed.output.body.verdict }}" }
+      }
+    ],
+    "outputs": {
+      "alert": "{{ steps.send_alert }}"
+    }
+  }
+}

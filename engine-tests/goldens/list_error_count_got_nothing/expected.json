@@ -1,0 +1,23 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.6",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Step \"Count the contacts\" needs a list (or group_by's groups) in its \"input\" ({{ steps.list_contacts.output.body.results }}), but got nothing. The step it reads may have found nothing, or the reference may name the wrong field: check what that step returned in the test view.",
+      "failed_step": "how_many",
+      "failed_step_name": "Count the contacts"
+    }
+  ],
+  "refused_with": "StepError: Step \"Count the contacts\" needs a list (or group_by's groups) in its \"input\" ({{ steps.list_contacts.output.body.results }}), but got nothing. The step it reads may have found nothing, or the reference may name the wrong field: check what that step returned in the test view."
+}

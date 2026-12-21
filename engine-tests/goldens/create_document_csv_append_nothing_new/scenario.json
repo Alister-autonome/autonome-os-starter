@@ -1,0 +1,48 @@
+{
+  "_why": "Every row is already in the file: nothing is written (no upload at all), and the output says so -- appended 0, written false, a note.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "email": "Ann@Acme.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_nothing",
+    "name": "Contacts, all seen",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}",
+          "dedupe_column": "email"
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}",
+      "note": "{{ steps.add_rows.output.note }}"
+    }
+  }
+}

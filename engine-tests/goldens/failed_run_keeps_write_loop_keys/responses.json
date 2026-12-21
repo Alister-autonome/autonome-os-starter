@@ -1,0 +1,4 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/inv_101/History" }, "status": 200, "body": { "ok": true }, "repeatable": true },
+  { "match": { "method": "POST", "path": "/proxy/api.xro/2.0/Invoices/inv_102/History" }, "status": 200, "body": { "ok": true }, "repeatable": true }
+]

@@ -1,0 +1,30 @@
+{
+  "_why": "A 7am Melbourne run on 28 September reads records whose dates are instants. '2026-09-27T15:00:00Z' is 1am on the 28th in Melbourne, but the engine took its UTC date (the 27th), so 'days since' said 1 for something booked that morning. Pins: a timestamp that names its zone counts the day it fell on in the run's zone (0); a plain date written as midnight UTC (HubSpot's way) keeps its own day; a date with no zone (MYOB's way) is read as written; an offset instant counts in the run's zone too.",
+  "frozen_now": "2026-09-27T21:00:00",
+  "timezone": "Australia/Melbourne",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_days_since_zone",
+    "name": "How long ago",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "ages",
+        "name": "Work out days since each",
+        "type": "derive",
+        "config": {
+          "input": [
+            { "what": "instant, 1am on the 28th in Melbourne", "when": "2026-09-27T15:00:00Z" },
+            { "what": "instant, 1pm on the 27th in Melbourne", "when": "2026-09-27T03:00:00Z" },
+            { "what": "plain date as midnight UTC", "when": "2026-09-27T00:00:00.000Z" },
+            { "what": "no zone, as written", "when": "2026-09-27T23:30:00" },
+            { "what": "offset instant, 12:30am on the 28th in Melbourne", "when": "2026-09-28T00:30:00+10:00" }
+          ],
+          "fields": [ { "name": "days_since", "days_since": "when" } ]
+        }
+      }
+    ],
+    "outputs": { "ages": "{{ steps.ages.output.items }}" }
+  }
+}

@@ -1,0 +1,7 @@
+[
+  {
+    "match": { "method": "GET", "path": "/proxy/Sale/Invoice" },
+    "status": 200,
+    "body": { "Items": [ { "UID": "i1" } ] }
+  }
+]

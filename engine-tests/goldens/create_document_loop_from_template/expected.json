@@ -1,0 +1,110 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c1",
+        "record": true
+      }
+    },
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Project file: Acme Pty Ltd",
+      "folder": null,
+      "drive_id": null,
+      "template": "1TmPlAtEiDaBcDeFgHiJ",
+      "replacements": {
+        "[[client_name]]": "Acme Pty Ltd",
+        "[[project_name]]": "Warehouse fit-out"
+      },
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c2",
+        "record": true
+      }
+    },
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Project file: Birch & Co",
+      "folder": null,
+      "drive_id": null,
+      "template": "1TmPlAtEiDaBcDeFgHiJ",
+      "replacements": {
+        "[[client_name]]": "Birch & Co",
+        "[[project_name]]": "Office move"
+      },
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "files",
+        "key": "c3",
+        "record": true
+      }
+    },
+    {
+      "kind": "document",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "title": "Project file: Cobalt Labs",
+      "folder": null,
+      "drive_id": null,
+      "template": "1TmPlAtEiDaBcDeFgHiJ",
+      "replacements": {
+        "[[client_name]]": "Cobalt Labs",
+        "[[project_name]]": "Lab upgrade"
+      },
+      "content_chars": null,
+      "content_head": null,
+      "also_pdf": false
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "made": 3,
+    "first": "https://docs.google.com/document/d/doc_18moo3b/edit",
+    "titles": [
+      {
+        "document_id": "doc_18moo3b",
+        "url": "https://docs.google.com/document/d/doc_18moo3b/edit",
+        "title": "Project file: Acme Pty Ltd",
+        "app": "google"
+      },
+      {
+        "document_id": "doc_12edsma",
+        "url": "https://docs.google.com/document/d/doc_12edsma/edit",
+        "title": "Project file: Birch & Co",
+        "app": "google"
+      },
+      {
+        "document_id": "doc_qhuevb",
+        "url": "https://docs.google.com/document/d/doc_qhuevb/edit",
+        "title": "Project file: Cobalt Labs",
+        "app": "google"
+      }
+    ]
+  }
+}

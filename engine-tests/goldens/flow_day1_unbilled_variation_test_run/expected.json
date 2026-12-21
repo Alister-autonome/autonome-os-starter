@@ -1,0 +1,45 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "listMessages",
+      "args": [
+        "inbox"
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "BOARD",
+      "method": "findVariationEmails",
+      "args": [
+        {
+          "messages": [
+            {
+              "id": "v_1",
+              "subject": "Can you also add item 1?"
+            },
+            {
+              "id": "v_2",
+              "subject": "Can you also add item 2?"
+            },
+            {
+              "id": "v_3",
+              "subject": "Can you also add item 3?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Step \"Open each of those emails\" failed earlier in this run, so {{ steps.outlook_open.output.items }} couldn't be filled in.",
+      "failed_step": "outlook_check",
+      "failed_step_name": "Leave out newsletters and automated mail"
+    }
+  ],
+  "refused_with": "StepError: Step \"Open each of those emails\" failed earlier in this run, so {{ steps.outlook_open.output.items }} couldn't be filled in."
+}

@@ -1,0 +1,34 @@
+{
+  "_why": "Read a file, a PDF, as text: the app reads the PDF's own text layer (no model), and the step hands it on whole for a later step. Linked to Drive by its share link: the engine reads the id out of the link before it asks.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_pdf",
+    "name": "Read the price list",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "read_prices",
+        "name": "Read the price list PDF",
+        "type": "read_file",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "file": "https://drive.google.com/file/d/pricelist_pdf_0001/view?usp=sharing",
+          "instructions": "Everything written in it.",
+          "output": "text"
+        }
+      }
+    ],
+    "outputs": {
+      "text": "{{ steps.read_prices.output.text }}",
+      "type": "{{ steps.read_prices.output.file_type }}",
+      "model": "{{ steps.read_prices.output.model }}"
+    }
+  }
+}

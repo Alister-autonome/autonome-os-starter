@@ -1,0 +1,40 @@
+{
+  "_why": "A download that doesn't come back whole must never be merged as an empty file and written over the real one: the drive says the file is 240 bytes, the download answers with none, so the step fails with a sentence and nothing is uploaded.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Eve",
+        "email": "eve@x.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_empty_dl",
+    "name": "Contacts, lost download",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ]
+  }
+}

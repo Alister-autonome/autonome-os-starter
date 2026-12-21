@@ -1,0 +1,31 @@
+{
+  "_why": "Every step works, but the plan's outputs read a part the draft's answer doesn't have. The outputs used to be filled in AFTER the run was reported as a success, so a bare KeyError escaped the engine while the run history said 'succeeded' and the Test tab showed only \"'steps.create_draft.output.body.id'\". Pins: the outputs are worked out before the run is reported, the run is reported FAILED with a sentence that says it was the plan's outputs, which step and which part, and no step is blamed for it.",
+  "frozen_now": "2026-10-02T08:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_outputs_missing",
+    "name": "Weekly project updates draft",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "create_draft",
+        "name": "Create the draft in Gmail",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "connection_id": "conn",
+          "method": "POST",
+          "path": "/gmail/v1/users/me/drafts",
+          "body": { "message": { "raw": { "$mime": { "subject": "Project updates", "text": "Everything is on track." } } } }
+        }
+      }
+    ],
+    "outputs": {
+      "thread": "{{ steps.create_draft.output.body.message.threadId }}",
+      "draft_id": "{{ steps.create_draft.output.body.id }}"
+    }
+  }
+}

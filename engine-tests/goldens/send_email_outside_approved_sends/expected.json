@@ -1,0 +1,29 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "email",
+      "sender": "company",
+      "to": [
+        "ann@ourco.example",
+        "client@elsewhere.example"
+      ],
+      "subject": "Today's summary",
+      "html_chars": 34,
+      "reply_to": null,
+      "approved": true,
+      "dry_run": false
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "sent": true,
+    "approved": true,
+    "outside": 1
+  }
+}

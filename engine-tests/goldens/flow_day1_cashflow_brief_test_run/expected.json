@@ -1,0 +1,79 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "MAILBOX",
+      "method": "listMessages",
+      "args": [
+        "inbox",
+        {
+          "unreadOnly": true
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "MYOB",
+      "method": "read",
+      "args": [
+        "/Sale/Invoice",
+        {
+          "$filter": "Status eq 'Open' and DueDate lt datetime'2026-10-30T00:00:00.000'",
+          "$top": "50"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "GOOGLE_CALENDAR",
+      "method": "listEvents",
+      "args": [
+        {
+          "timeMin": {
+            "$date": "2026-10-30T00:00:00Z"
+          },
+          "timeMax": {
+            "$date": "2026-10-30T23:59:59Z"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "BOARD",
+      "method": "readList",
+      "args": [
+        {
+          "list": "jobs"
+        }
+      ]
+    },
+    {
+      "kind": "app_call",
+      "binding": "BOARD",
+      "method": "readList",
+      "args": [
+        {
+          "list": "invoices"
+        }
+      ]
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 968
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 205,
+      "json": true
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {}
+}

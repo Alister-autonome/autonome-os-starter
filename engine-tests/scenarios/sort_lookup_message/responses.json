@@ -1,0 +1,22 @@
+[
+  {
+    "_why": "Four invoices: two for customer 42 (one key as a number, one as text), one for 7, one with no customer at all and no balance.",
+    "match": { "method": "GET", "path": "/proxy/Sale/Invoice" },
+    "status": 200,
+    "body": { "Items": [
+      { "UID": "i1", "CustomerUID": 42, "Terms": { "DueDate": "2026-08-01T00:00:00" }, "BalanceDueAmount": 1200.5 },
+      { "UID": "i2", "CustomerUID": "42", "Terms": { "DueDate": "2026-06-15T00:00:00" }, "BalanceDueAmount": 90 },
+      { "UID": "i3", "CustomerUID": 7, "Terms": { "DueDate": "2026-09-10T00:00:00" }, "BalanceDueAmount": 4300 },
+      { "UID": "i4", "Terms": { "DueDate": "2026-01-01T00:00:00" } }
+    ] }
+  },
+  {
+    "match": { "method": "GET", "path": "/proxy/Contact/Customer" },
+    "status": 200,
+    "body": { "Items": [
+      { "UID": "42", "Name": "Acmefleet Pty Ltd", "Email": "accounts@acmefleet.example" },
+      { "UID": "7", "Name": "Halden Earthworks", "Email": "office@halden.example" },
+      { "UID": "42", "Name": "A duplicate that must lose", "Email": "wrong@example" }
+    ] }
+  }
+]

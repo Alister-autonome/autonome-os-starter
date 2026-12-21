@@ -1,0 +1,3 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/chat.postMessage" }, "status": 500, "body": { "ok": false, "error": "internal_error" } }
+]

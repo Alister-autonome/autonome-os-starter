@@ -1,0 +1,32 @@
+{
+  "_why": "\"Limit to one item\" (for_each_limit, sent by a test and by \"Run it for real, once\") means touch just one real thing. A loop of single-row appends obeyed it, but once the rows go in ONE append from a map's \"as_rows\" the box cut nothing and the real run once wrote every row. Now an as_rows map honours it like a loop: it keeps the first row, its count says 1, and it records \"limited\": {\"used\": 1, \"of\": 3}, which the test view and the real run's confirmation put into words. The rows here are already lists, read by index (\"0\", \"1\").",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "for_each_limit": 1,
+  "inputs": { "people": [ ["Ann Lee", "ann@acme.example"], ["Bob Chan", "bob@birch.example"], ["Cat Diaz", "cat@cobalt.example"] ] },
+  "workflow": {
+    "id": "wf_sheet_rows_limited",
+    "name": "People into the sheet",
+    "version": "1.0.0",
+    "inputs": { "required": ["people"] },
+    "steps": [
+      { "id": "rows", "name": "Make the rows", "type": "map", "config": { "input": "{{ inputs.people }}", "as_rows": ["0", "1"] } },
+      {
+        "id": "add_rows",
+        "name": "Add all the rows",
+        "type": "nango_proxy",
+        "condition": { "field": "steps.rows.output.count", "operator": "gt", "value": 0 },
+        "retry_policy": { "max_attempts": 4, "only_when_busy": true },
+        "config": {
+          "integration_id": "google-sheet",
+          "connection_id": "conn_sheets",
+          "method": "POST",
+          "path": "/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+          "query": { "valueInputOption": "USER_ENTERED" },
+          "body": { "values": "{{ steps.rows.output.items }}" }
+        }
+      }
+    ],
+    "outputs": { "rows": "{{ steps.rows.output.count }}", "limited": "{{ steps.rows.output.limited }}" }
+  }
+}

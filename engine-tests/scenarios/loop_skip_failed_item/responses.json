@@ -1,0 +1,5 @@
+[
+  { "match": { "method": "POST", "path": "/proxy/crm/v3/objects/contacts/c1/notes" }, "status": 201, "body": { "id": "n1" } },
+  { "match": { "method": "POST", "path": "/proxy/crm/v3/objects/contacts/c2/notes" }, "status": 400, "body": { "message": "Contact c2 is archived" } },
+  { "match": { "method": "POST", "path": "/proxy/crm/v3/objects/contacts/c3/notes" }, "status": 201, "body": { "id": "n3" } }
+]

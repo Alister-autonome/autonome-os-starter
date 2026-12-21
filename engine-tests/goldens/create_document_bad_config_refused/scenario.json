@@ -1,0 +1,29 @@
+{
+  "_why": "Filling a Word template can't be done from a plan: the engine refuses it with the validator's own words before asking the app, and nothing is made.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_word_template",
+    "name": "Word template",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "make_doc",
+        "name": "Fill the Word template",
+        "type": "create_document",
+        "config": {
+          "app": "microsoft",
+          "integration_id": "one-drive",
+          "connection_id": "conn_onedrive",
+          "title": "Contract",
+          "template": "01BYE5RZ6QN3ZWBTUFOFD3GSPGOHDJD36K",
+          "replacements": {
+            "client_name": "Acme"
+          }
+        }
+      }
+    ]
+  },
+  "expect_refusal": true
+}

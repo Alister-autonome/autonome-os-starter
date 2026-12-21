@@ -1,0 +1,44 @@
+{
+  "_why": "Three steps that used to need custom code, in the order a real request puts them: invoices and customers arrive from two calls, 'lookup' puts each invoice's customer on the invoice (keys compared as text, so 42 meets \"42\"; an invoice with no customer is kept with null), 'sort' orders by the derived balance largest first and keeps the top two, and 'send_message' posts a one-line heads-up through the app -- the engine never sees a chat credential. Pins: the joined field is readable as a path into the item ('customer.Email'), the sort puts the missing value last, the limit applies after the sort, and the message text is exactly what reaches the app's /message callback.",
+  "frozen_now": "2026-09-18T09:00:00",
+  "inputs": {},
+  "workflow": {
+    "id": "wf_topdebtors",
+    "name": "Top debtors",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      { "id": "fetch_invoices", "type": "nango_proxy", "config": { "integration_id": "myob", "connection_id": "conn", "method": "GET", "path": "/Sale/Invoice" } },
+      { "id": "fetch_customers", "type": "nango_proxy", "config": { "integration_id": "myob", "connection_id": "conn", "method": "GET", "path": "/Contact/Customer" } },
+      {
+        "id": "with_customer",
+        "type": "lookup",
+        "config": {
+          "input": "{{ steps.fetch_invoices.output.body.Items }}",
+          "from": "{{ steps.fetch_customers.output.body.Items }}",
+          "on": "CustomerUID",
+          "from_on": "UID",
+          "as": "customer"
+        }
+      },
+      {
+        "id": "derived",
+        "type": "derive",
+        "config": {
+          "input": "{{ steps.with_customer.output.items }}",
+          "fields": [ { "name": "balance", "copy": "BalanceDueAmount" }, { "name": "email", "copy": "customer.Email" } ]
+        }
+      },
+      { "id": "top_two", "type": "sort", "config": { "input": "{{ steps.derived.output.items }}", "by": "balance", "order": "desc", "limit": 2 } },
+      { "id": "oldest_first", "type": "sort", "config": { "input": "{{ steps.derived.output.items }}", "by": "Terms.DueDate", "order": "asc" } },
+      {
+        "id": "tell_the_team",
+        "type": "send_message",
+        "config": {
+          "title": "Top debtors",
+          "text": "{{ steps.with_customer.output.matched }} of {{ steps.with_customer.output.count }} invoices matched a customer. Largest balance: {{ steps.top_two.output.items.0.customer.Name }} ({{ steps.top_two.output.items.0.email }})."
+        }
+      }
+    ]
+  }
+}

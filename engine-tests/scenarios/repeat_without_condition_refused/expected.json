@@ -1,0 +1,13 @@
+{
+  "engine_version": "2026.10.01.1",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "\"repeat\" needs a condition to watch: \"until_clear\" sends again only after its condition stops holding, and \"once_a_day\" counts the days it holds. Give this step a condition, or set \"repeat\" to \"every_time\".",
+      "failed_step": "send_alert",
+      "failed_step_name": "Tell the team"
+    }
+  ],
+  "refused_with": "StepError: \"repeat\" needs a condition to watch: \"until_clear\" sends again only after its condition stops holding, and \"once_a_day\" counts the days it holds. Give this step a condition, or set \"repeat\" to \"every_time\"."
+}

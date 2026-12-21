@@ -1,0 +1,23 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.8",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "GET",
+      "path": "/proxy/crm/v3/objects/contacts",
+      "query": null,
+      "headers": {},
+      "json": null,
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Step \"Thank each sender\" needs a list in its \"input\" ({{ steps.by_email.output.groups }}), but got an object with 2 fields. Point \"input\" at a step's list of records, usually {{ steps.<id>.output.items }}.",
+      "failed_step": "thank_each",
+      "failed_step_name": "Thank each sender"
+    }
+  ],
+  "refused_with": "StepError: Step \"Thank each sender\" needs a list in its \"input\" ({{ steps.by_email.output.groups }}), but got an object with 2 fields. Point \"input\" at a step's list of records, usually {{ steps.<id>.output.items }}."
+}

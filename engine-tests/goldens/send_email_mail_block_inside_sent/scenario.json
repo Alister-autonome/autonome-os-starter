@@ -1,0 +1,39 @@
+{
+  "_why": "An email from the company's address to people inside the company (ourco.example) goes straight away through the Mail block: no domain, no connection, no approval. The step's output says it was sent and to how many, never an address it was not given.",
+  "frozen_now": "2026-10-30T08:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_daily_inside",
+    "name": "Daily summary to the team",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "write",
+        "name": "Write the daily summary",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short summary of today."
+        }
+      },
+      {
+        "id": "mail",
+        "name": "Email the summary",
+        "type": "send_email",
+        "config": {
+          "sender": "company",
+          "to": [
+            "ann@ourco.example",
+            "bob@ourco.example"
+          ],
+          "subject": "Today's summary",
+          "html": "<p>{{ steps.write.output.text }}</p>"
+        }
+      }
+    ],
+    "outputs": {
+      "sent": "{{ steps.mail.output.sent }}",
+      "recipients": "{{ steps.mail.output.recipients }}"
+    }
+  }
+}

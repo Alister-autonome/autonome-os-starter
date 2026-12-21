@@ -1,0 +1,71 @@
+{
+  "_why": "The plan that failed: a for_each of single-row Google Sheets appends with no pacing and no retry_policy. Its second write here (the 66th in the real run) came back 429 \"Write requests per minute per user\", and the step's error was the bare \"429 error calling POST /proxy/v4/spreadsheets/...\". Now the error says in words what happened and what to change -- add the rows in one go, or slow the loop down with \"At most, per second\" -- with the app's own answer after it. The loop has no dedupe_key, which is why a re-run would have added the first rows again; the drafter now gives a loop of writes one. Since engine 2026.10.06.5 the two single-row appends to the same range are sent as ONE call (batch-writes.ts): Google answers it 429, and the error names both records -- items 1 to 2, sent together in one request -- and says so in words for rows already sent together: try again in a minute, or run the plan less often.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Ann Lee",
+        "email": "ann@acme.example"
+      },
+      {
+        "name": "Bob Chan",
+        "email": "bob@birch.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_sheet_log_unpaced",
+    "name": "Log each person to the sheet",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add their row",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheets",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+              "query": {
+                "valueInputOption": "USER_ENTERED"
+              },
+              "body": {
+                "values": [
+                  [
+                    "{{ loop.item.name }}",
+                    "{{ loop.item.email }}"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "tell_me",
+        "name": "Say it's done",
+        "type": "send_message",
+        "config": {
+          "text": "Added {{ steps.each_person.output.count }} people to the sheet."
+        }
+      }
+    ],
+    "outputs": {
+      "added": "{{ steps.each_person.output.count }}"
+    }
+  }
+}

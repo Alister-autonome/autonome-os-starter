@@ -1,0 +1,35 @@
+{
+  "name": "autonome-os-starter",
+  "version": "1.0.0",
+  "description": "Open-source collaborative workflow and data-conversion platform for people and AI agents — runs on Cloudflare Workers or self-hosted with Docker.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle:check": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "shell-bridge": "node examples/local-shell-bridge/server.mjs",
+    "test:engine": "vitest run __tests__/engine-goldens.test.ts",
+    "build:builder": "node scripts/build-builder.mjs",
+    "build:node": "node scripts/build-node.mjs",
+    "start:node": "node --enable-source-maps dist/server.mjs"
+  },
+  "dependencies": {
+    "better-auth": "^1.2.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261113.1",
+    "@types/node": "^26.1.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.0",
+    "wrangler": "4.162.0"
+  }
+}

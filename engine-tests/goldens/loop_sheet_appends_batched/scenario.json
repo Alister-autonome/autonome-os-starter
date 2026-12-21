@@ -1,0 +1,326 @@
+{
+  "_why": "The user's plan still had a for_each of single-row Google Sheets appends -- 64 people, one call each -- and Google answers about 60 writes a minute with 429. The catalog's Sheets values:append row says it may be batched (\"batch\": sheets_values_append, 500 a call), and every item fills in to the same call but for its own row, so the engine claims each person's duplicate key exactly as before and then sends all 64 rows in ONE call, in order. Each item's output points at that call ({batched, chunk 1 of 1, status, body}) and the loop says batched {rows: 64, requests: 1, items: 64}. Run 2: everyone is already done, nothing is sent, and the run reports quiet: nothing new to do.",
+  "frozen_now": "2026-10-06T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Person 01",
+        "email": "p01@example.com"
+      },
+      {
+        "name": "Person 02",
+        "email": "p02@example.com"
+      },
+      {
+        "name": "Person 03",
+        "email": "p03@example.com"
+      },
+      {
+        "name": "Person 04",
+        "email": "p04@example.com"
+      },
+      {
+        "name": "Person 05",
+        "email": "p05@example.com"
+      },
+      {
+        "name": "Person 06",
+        "email": "p06@example.com"
+      },
+      {
+        "name": "Person 07",
+        "email": "p07@example.com"
+      },
+      {
+        "name": "Person 08",
+        "email": "p08@example.com"
+      },
+      {
+        "name": "Person 09",
+        "email": "p09@example.com"
+      },
+      {
+        "name": "Person 10",
+        "email": "p10@example.com"
+      },
+      {
+        "name": "Person 11",
+        "email": "p11@example.com"
+      },
+      {
+        "name": "Person 12",
+        "email": "p12@example.com"
+      },
+      {
+        "name": "Person 13",
+        "email": "p13@example.com"
+      },
+      {
+        "name": "Person 14",
+        "email": "p14@example.com"
+      },
+      {
+        "name": "Person 15",
+        "email": "p15@example.com"
+      },
+      {
+        "name": "Person 16",
+        "email": "p16@example.com"
+      },
+      {
+        "name": "Person 17",
+        "email": "p17@example.com"
+      },
+      {
+        "name": "Person 18",
+        "email": "p18@example.com"
+      },
+      {
+        "name": "Person 19",
+        "email": "p19@example.com"
+      },
+      {
+        "name": "Person 20",
+        "email": "p20@example.com"
+      },
+      {
+        "name": "Person 21",
+        "email": "p21@example.com"
+      },
+      {
+        "name": "Person 22",
+        "email": "p22@example.com"
+      },
+      {
+        "name": "Person 23",
+        "email": "p23@example.com"
+      },
+      {
+        "name": "Person 24",
+        "email": "p24@example.com"
+      },
+      {
+        "name": "Person 25",
+        "email": "p25@example.com"
+      },
+      {
+        "name": "Person 26",
+        "email": "p26@example.com"
+      },
+      {
+        "name": "Person 27",
+        "email": "p27@example.com"
+      },
+      {
+        "name": "Person 28",
+        "email": "p28@example.com"
+      },
+      {
+        "name": "Person 29",
+        "email": "p29@example.com"
+      },
+      {
+        "name": "Person 30",
+        "email": "p30@example.com"
+      },
+      {
+        "name": "Person 31",
+        "email": "p31@example.com"
+      },
+      {
+        "name": "Person 32",
+        "email": "p32@example.com"
+      },
+      {
+        "name": "Person 33",
+        "email": "p33@example.com"
+      },
+      {
+        "name": "Person 34",
+        "email": "p34@example.com"
+      },
+      {
+        "name": "Person 35",
+        "email": "p35@example.com"
+      },
+      {
+        "name": "Person 36",
+        "email": "p36@example.com"
+      },
+      {
+        "name": "Person 37",
+        "email": "p37@example.com"
+      },
+      {
+        "name": "Person 38",
+        "email": "p38@example.com"
+      },
+      {
+        "name": "Person 39",
+        "email": "p39@example.com"
+      },
+      {
+        "name": "Person 40",
+        "email": "p40@example.com"
+      },
+      {
+        "name": "Person 41",
+        "email": "p41@example.com"
+      },
+      {
+        "name": "Person 42",
+        "email": "p42@example.com"
+      },
+      {
+        "name": "Person 43",
+        "email": "p43@example.com"
+      },
+      {
+        "name": "Person 44",
+        "email": "p44@example.com"
+      },
+      {
+        "name": "Person 45",
+        "email": "p45@example.com"
+      },
+      {
+        "name": "Person 46",
+        "email": "p46@example.com"
+      },
+      {
+        "name": "Person 47",
+        "email": "p47@example.com"
+      },
+      {
+        "name": "Person 48",
+        "email": "p48@example.com"
+      },
+      {
+        "name": "Person 49",
+        "email": "p49@example.com"
+      },
+      {
+        "name": "Person 50",
+        "email": "p50@example.com"
+      },
+      {
+        "name": "Person 51",
+        "email": "p51@example.com"
+      },
+      {
+        "name": "Person 52",
+        "email": "p52@example.com"
+      },
+      {
+        "name": "Person 53",
+        "email": "p53@example.com"
+      },
+      {
+        "name": "Person 54",
+        "email": "p54@example.com"
+      },
+      {
+        "name": "Person 55",
+        "email": "p55@example.com"
+      },
+      {
+        "name": "Person 56",
+        "email": "p56@example.com"
+      },
+      {
+        "name": "Person 57",
+        "email": "p57@example.com"
+      },
+      {
+        "name": "Person 58",
+        "email": "p58@example.com"
+      },
+      {
+        "name": "Person 59",
+        "email": "p59@example.com"
+      },
+      {
+        "name": "Person 60",
+        "email": "p60@example.com"
+      },
+      {
+        "name": "Person 61",
+        "email": "p61@example.com"
+      },
+      {
+        "name": "Person 62",
+        "email": "p62@example.com"
+      },
+      {
+        "name": "Person 63",
+        "email": "p63@example.com"
+      },
+      {
+        "name": "Person 64",
+        "email": "p64@example.com"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "frozen_now": "2026-10-06T09:00:00"
+    },
+    {
+      "frozen_now": "2026-10-06T10:00:00"
+    }
+  ],
+  "workflow": {
+    "id": "wf_sheet_log_batched",
+    "name": "Log each person to the sheet",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "each_person",
+        "name": "Add each person",
+        "type": "for_each",
+        "config": {
+          "input": "{{ inputs.people }}",
+          "max_per_second": 1,
+          "dedupe_key": "{{ loop.item.email }}",
+          "step": {
+            "id": "add_row",
+            "name": "Add their row",
+            "type": "nango_proxy",
+            "retry_policy": {
+              "max_attempts": 4,
+              "only_when_busy": true
+            },
+            "config": {
+              "integration_id": "google-sheet",
+              "connection_id": "conn_sheets",
+              "method": "POST",
+              "path": "/v4/spreadsheets/sheet_log_0001/values/Log!A:B:append",
+              "query": {
+                "valueInputOption": "USER_ENTERED"
+              },
+              "body": {
+                "values": [
+                  [
+                    "{{ loop.item.name }}",
+                    "{{ loop.item.email }}"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outputs": {
+      "added": "{{ steps.each_person.output.count }}",
+      "batched": "{{ steps.each_person.output.batched }}",
+      "first": "{{ steps.each_person.output.items }}"
+    }
+  }
+}

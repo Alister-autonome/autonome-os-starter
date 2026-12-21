@@ -1,0 +1,40 @@
+{
+  "_why": "A Google Sheet isn't a CSV file: the app looks at the file's facts first and refuses it with a sentence pointing at the Sheets append call, before anything is downloaded or written.",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "expect_refusal": true,
+  "inputs": {
+    "people": [
+      {
+        "name": "Eve",
+        "email": "eve@x.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append_sheet",
+    "name": "Contacts into a Sheet",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ]
+  }
+}

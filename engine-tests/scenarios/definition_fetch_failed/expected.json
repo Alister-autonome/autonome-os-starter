@@ -1,0 +1,15 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "definition",
+      "status": 503
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Couldn't load this plan to run it: 503 error calling GET /api/engine/workflows/wf_unreachable: {\"error\": \"Service unavailable\"}"
+    }
+  ],
+  "refused_with": "HTTPError: 503 error calling GET /api/engine/workflows/wf_unreachable: {\"error\": \"Service unavailable\"}"
+}

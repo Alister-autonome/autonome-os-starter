@@ -1,0 +1,25 @@
+{
+  "_why": "A find that matches nothing is an empty list, not a failure: count 0, items [], and the run succeeds. A real run (not a test) behaves the same as a test -- the step is read-only. Defaults: no topics, since_days 7, limit 10 reach the app when the config leaves them out.",
+  "frozen_now": "2026-10-02T07:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_nothing_found",
+    "name": "Find something obscure",
+    "version": "1.0.0",
+    "steps": [
+      {
+        "id": "find",
+        "name": "Look for it",
+        "type": "web_find",
+        "config": {
+          "text": "  nothing-matches this  "
+        }
+      }
+    ],
+    "outputs": {
+      "found": "{{ steps.find.output.count }}",
+      "items": "{{ steps.find.output.items }}"
+    }
+  }
+}

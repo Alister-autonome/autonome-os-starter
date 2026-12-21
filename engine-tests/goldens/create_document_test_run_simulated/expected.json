@@ -1,0 +1,27 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.2",
+  "calls": [
+    {
+      "kind": "llm",
+      "prompt_chars": 45
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "doc_url": "(filled in when this runs for real)",
+    "would": {
+      "app": "google",
+      "title": "Weekly update 2026-10-05",
+      "preview": "# Weekly update\nEverything on track.\n- Item one\n- Item two\n(a model would answer here)"
+    },
+    "told": "This week's update is ready: (filled in when this runs for real)"
+  },
+  "outputs_assumed": [
+    "steps.make_doc.output.url"
+  ]
+}

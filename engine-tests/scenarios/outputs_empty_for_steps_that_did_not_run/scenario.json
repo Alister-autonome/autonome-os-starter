@@ -1,0 +1,33 @@
+{
+  "_why": "The plan's outputs read steps that, in this run, didn't produce anything: one on a branch path not taken, one skipped by its condition, one that failed with on_failure 'continue', and an input nobody gave. Filling the outputs in before the run is reported must not turn a run that did everything it was going to do into a failure. Pins: each such reference is empty (null as a whole value, nothing inside a sentence), the plan's own outputs carry one warning per reference saying why, and the run is reported SUCCEEDED.",
+  "frozen_now": "2026-10-05T08:00:00",
+  "dry_run": false,
+  "inputs": { "kind": "quote" },
+  "workflow": {
+    "id": "wf_outputs_empty",
+    "name": "Totals by kind",
+    "version": "1.0.0",
+    "inputs": { "required": [] },
+    "steps": [
+      {
+        "id": "choose",
+        "name": "Invoice or quote",
+        "type": "branch",
+        "config": {
+          "branches": [ { "label": "Invoice", "condition": { "field": "inputs.kind", "operator": "eq", "value": "invoice" }, "steps": [ { "id": "invoice_total", "name": "Work out the invoice total", "type": "llm_generate", "config": { "prompt": "Total the invoice." } } ] } ],
+          "default_steps": [ { "id": "quote_total", "name": "Work out the quote total", "type": "llm_generate", "config": { "prompt": "Total the quote." } } ]
+        }
+      },
+      { "id": "maybe", "name": "Add a discount note", "type": "llm_generate", "condition": { "field": "inputs.discount", "operator": "exists" }, "config": { "prompt": "Note the discount." } },
+      { "id": "flaky", "name": "Read the price list", "type": "nango_proxy", "on_failure": "continue", "config": { "integration_id": "xero", "method": "GET", "path": "/api.xro/2.0/Items" } }
+    ],
+    "outputs": {
+      "invoice_total": "{{ steps.invoice_total.output.text }}",
+      "quote_total": "{{ steps.quote_total.output.text }}",
+      "line": "Invoice: {{ steps.invoice_total.output.text }}",
+      "discount": "{{ steps.maybe.output.text }}",
+      "prices": "{{ steps.flaky.output.body }}",
+      "customer": "{{ inputs.customer }}"
+    }
+  }
+}

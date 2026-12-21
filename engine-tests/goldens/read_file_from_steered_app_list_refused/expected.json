@@ -1,0 +1,40 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.06.6",
+  "calls": [
+    {
+      "kind": "app_call",
+      "binding": "ONEDRIVE",
+      "method": "listFiles",
+      "args": [
+        {
+          "folder": "Private"
+        }
+      ]
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "card_ann_0001",
+        "record": true
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "each",
+        "key": "card_ann_0001",
+        "release": true
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "item 1: read_file's \"file\" comes from a connected app's read that is itself chosen by the run's inputs, so what a run is sent could choose which file in somebody's Drive is read. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here.",
+      "failed_step": "each",
+      "failed_step_name": "Read each receipt"
+    }
+  ],
+  "refused_with": "StepError: item 1: read_file's \"file\" comes from a connected app's read that is itself chosen by the run's inputs, so what a run is sent could choose which file in somebody's Drive is read. Take it from a step that lists or reads files in the connected app (a Drive search, a folder's files) -- directly, through a filter, sort, map or lookup of that list, or as the record a loop over it is on -- or pick it here."
+}

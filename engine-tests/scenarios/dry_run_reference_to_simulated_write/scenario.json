@@ -1,0 +1,158 @@
+{
+  "_why": "The founder's 'Weekly project updates draft', tested. The Gmail draft is a write, so a test holds it back and its output has no body -- and every test of the plan failed with the bare text 'steps.create_draft.output.body.id', because the plan's outputs (and anything after the draft) read the draft's id. Pins: in a TEST, a reference past what a held-back write holds reads as the placeholder '(filled in when this runs for real)' -- in the plan's outputs, in a later step's text, in a later write's body (which is held back too), and in a condition, where it is just text (so 'the draft's id exists' holds and the message step shows what it would say); a loop or a set of rules over a list read from the held-back write goes through nothing and says why; a loop whose carried step is a held-back write reads the same way past what each item's stand-in holds; a value the stand-in does hold (status) is still its own value. The GET runs for real, and nothing is sent.",
+  "frozen_now": "2026-10-02T08:00:00",
+  "dry_run": true,
+  "inputs": {},
+  "workflow": {
+    "id": "wf_project_updates",
+    "name": "Weekly project updates draft",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "changed_docs",
+        "name": "Find the Google Docs changed this week",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-drive",
+          "connection_id": "conn",
+          "method": "GET",
+          "path": "/drive/v3/files",
+          "query": {
+            "q": "modifiedTime > '{{ now-7 }}' and mimeType = 'application/vnd.google-apps.document' and trashed = false",
+            "fields": "files(id,name)"
+          }
+        }
+      },
+      {
+        "id": "copy_each",
+        "name": "Copy each document into the archive folder",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.changed_docs.output.body.files }}",
+          "step": {
+            "id": "copy_doc",
+            "name": "Copy one document",
+            "type": "nango_proxy",
+            "config": {
+              "integration_id": "google-drive",
+              "connection_id": "conn",
+              "method": "POST",
+              "path": "/drive/v3/files/{{ loop.item.id }}/copy",
+              "body": {
+                "name": "Archive: {{ loop.item.name }}"
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "write_update",
+        "name": "Write the update",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a short HTML project update from these documents: {{ steps.changed_docs.output.body.files }}"
+        }
+      },
+      {
+        "id": "create_draft",
+        "name": "Create the draft in Gmail",
+        "type": "nango_proxy",
+        "config": {
+          "integration_id": "google-mail",
+          "connection_id": "conn",
+          "method": "POST",
+          "path": "/gmail/v1/users/me/drafts",
+          "body": {
+            "message": {
+              "raw": {
+                "$mime": {
+                  "subject": "Project updates",
+                  "html": "{{ steps.write_update.output.text }}"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "tell_team",
+        "name": "Tell the team the draft is ready",
+        "type": "send_message",
+        "condition": {
+          "field": "steps.create_draft.output.body.id",
+          "operator": "exists"
+        },
+        "config": {
+          "text": "This week's update is drafted (draft {{ steps.create_draft.output.body.id }})."
+        }
+      },
+      {
+        "id": "label_each",
+        "name": "Note each label on the draft",
+        "type": "for_each",
+        "config": {
+          "input": "{{ steps.create_draft.output.body.message.labelIds }}",
+          "step": {
+            "id": "note_label",
+            "name": "Note one label",
+            "type": "send_message",
+            "config": {
+              "text": "Label: {{ loop.item }}"
+            }
+          }
+        }
+      },
+      {
+        "id": "record_it",
+        "name": "Record the draft in the tracker",
+        "type": "http_request",
+        "config": {
+          "method": "POST",
+          "url": "https://tracker.example.com/api/drafts",
+          "body": {
+            "draft": "{{ steps.create_draft.output.body.id }}"
+          }
+        }
+      },
+      {
+        "id": "route_labels",
+        "name": "Sort the draft's labels",
+        "type": "route",
+        "config": {
+          "input": "{{ steps.create_draft.output.body.message.labelIds }}",
+          "rules": [
+            {
+              "label": "Everything",
+              "when": {
+                "operator": "always"
+              },
+              "step": {
+                "id": "note_any_label",
+                "name": "Note the label",
+                "type": "send_message",
+                "config": {
+                  "text": "Label: {{ loop.item }}"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "outputs": {
+      "draft_id": "{{ steps.create_draft.output.body.id }}",
+      "draft_status": "{{ steps.create_draft.output.status }}",
+      "team_message": "{{ steps.tell_team.output.would_send.text }}",
+      "labels_noted": "{{ steps.label_each.output.count }}",
+      "labels_note": "{{ steps.label_each.output.note }}",
+      "tracker_body": "{{ steps.record_it.output.would_send.body }}",
+      "tracker_receipt": "{{ steps.record_it.output.body.receipt }}",
+      "first_copy_id": "{{ steps.copy_each.output.items.0.body.id }}",
+      "first_copy_path": "{{ steps.copy_each.output.items.0.path }}",
+      "labels_sorted": "{{ steps.route_labels.output }}"
+    }
+  }
+}

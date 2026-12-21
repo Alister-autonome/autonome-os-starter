@@ -1,0 +1,34 @@
+{
+  "engine_version": "2026.10.01.2",
+  "calls": [
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "send_alert",
+        "key": "hold|send_alert",
+        "release": true,
+        "claimed_before": "2026-10-01T06:00:00Z"
+      }
+    },
+    {
+      "kind": "dedupe",
+      "body": {
+        "step_id": "warn_site",
+        "key": "hold|warn_site",
+        "release": true,
+        "claimed_before": "2026-10-01T06:00:00Z"
+      }
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "branch": {
+      "status": "skipped",
+      "output": null
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "recorded_by": "typescript",
+  "engine_version": "2026.10.05.3",
+  "calls": [
+    {
+      "kind": "read_file",
+      "app": "google",
+      "integration_id": "google-drive",
+      "connection_id": "conn_drive",
+      "file": "card_ann_0001",
+      "drive_id": null,
+      "output": "rows",
+      "columns": [
+        "name",
+        "company",
+        "email",
+        "phone"
+      ],
+      "instructions_chars": 69
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "rows": [
+      {
+        "name": "Ann Lee",
+        "company": "Acme Pty Ltd",
+        "email": "ann@acme.example",
+        "phone": "+61 400 000 001"
+      }
+    ],
+    "who": "Ann Lee",
+    "found": true,
+    "model": "vision-model"
+  }
+}

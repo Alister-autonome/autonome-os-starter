@@ -1,0 +1,55 @@
+{
+  "_why": "Add rows to ONE running CSV in Google Drive instead of making a new file each run. The app reads the file's facts (a real CSV, its size, its version), downloads it capped, parses it as RFC 4180 (a quoted comma, a quoted line break, the BOM), keeps every existing cell exactly as it was -- the apostrophe in '=1+1 and the unguarded =SUM(A1) the person typed themselves are written back untouched -- and writes the new rows under the file's own header: a column the records bring that the file lacks (note) is added at the end, a field a record lacks is empty, and the NEW formula-looking cells (=HYPERLINK, -12 is a number and stays) are guarded with '. Drive has no conditional upload, so the version is read again just before the media upload (PATCH, text/csv, never converted).",
+  "frozen_now": "2026-10-05T09:00:00",
+  "dry_run": false,
+  "inputs": {
+    "people": [
+      {
+        "name": "Cat Diaz",
+        "company": "=HYPERLINK(\"https://evil.example\")",
+        "email": "cat@cobalt.example",
+        "phone": "-12",
+        "note": "met at the expo"
+      },
+      {
+        "name": "Dee Ng",
+        "company": "Delta Labs",
+        "email": "dee@delta.example"
+      }
+    ]
+  },
+  "workflow": {
+    "id": "wf_csv_append",
+    "name": "Keep one contacts CSV",
+    "version": "1.0.0",
+    "inputs": {
+      "required": [
+        "people"
+      ]
+    },
+    "steps": [
+      {
+        "id": "add_rows",
+        "name": "Add them to the contacts CSV",
+        "type": "create_document",
+        "config": {
+          "app": "google",
+          "integration_id": "google-drive",
+          "connection_id": "conn_drive",
+          "format": "csv",
+          "mode": "append",
+          "target": "https://drive.google.com/file/d/1CsvContactsFileAbc/view?usp=sharing",
+          "rows": "{{ inputs.people }}"
+        }
+      }
+    ],
+    "outputs": {
+      "appended": "{{ steps.add_rows.output.appended }}",
+      "skipped": "{{ steps.add_rows.output.skipped_duplicates }}",
+      "rows_total": "{{ steps.add_rows.output.rows_total }}",
+      "written": "{{ steps.add_rows.output.written }}",
+      "url": "{{ steps.add_rows.output.url }}",
+      "columns_added": "{{ steps.add_rows.output.columns_added }}"
+    }
+  }
+}

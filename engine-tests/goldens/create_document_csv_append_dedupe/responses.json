@@ -1,0 +1,58 @@
+[
+  {
+    "_why": "A CSV at version 12.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "41",
+      "version": "12",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "Ann is already in the file.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": "﻿Name,Email\r\nAnn Lee,ann@acme.example\r\n"
+  },
+  {
+    "_why": "Unchanged just before writing.",
+    "match": {
+      "method": "GET",
+      "path": "/proxy/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "mimeType": "text/csv",
+      "size": "41",
+      "version": "12",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view",
+      "trashed": false
+    }
+  },
+  {
+    "_why": "Drive took the new text in place (a media upload keeps it a CSV).",
+    "match": {
+      "method": "PATCH",
+      "path": "/proxy/upload/drive/v3/files/1CsvContactsFileAbc"
+    },
+    "status": 200,
+    "body": {
+      "id": "1CsvContactsFileAbc",
+      "name": "contacts.csv",
+      "webViewLink": "https://drive.google.com/file/d/1CsvContactsFileAbc/view"
+    }
+  }
+]

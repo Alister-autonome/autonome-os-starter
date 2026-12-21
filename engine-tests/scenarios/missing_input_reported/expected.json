@@ -1,0 +1,11 @@
+{
+  "engine_version": "2026.09.27.6",
+  "calls": [
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Missing required inputs: client_id. This plan needs that value every time it runs -- add it to the schedule or the test form, then run it again."
+    }
+  ],
+  "refused_with": "ValueError: Missing required inputs: client_id. This plan needs that value every time it runs -- add it to the schedule or the test form, then run it again."
+}

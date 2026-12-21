@@ -1,0 +1,40 @@
+{
+  "_why": "llm_generate with output json hands back the parsed object as data; a later step references a field of it, and a whole-value reference keeps a list a list.",
+  "frozen_now": "2026-10-23T09:00:00",
+  "dry_run": false,
+  "inputs": {},
+  "llm_answers": [
+    "{\"title\":\"Excavator hire\",\"tags\":[\"a\",\"b\"]}"
+  ],
+  "workflow": {
+    "id": "wf_llm_json",
+    "name": "Structured AI answer",
+    "version": "1.0.0",
+    "inputs": {
+      "required": []
+    },
+    "steps": [
+      {
+        "id": "x",
+        "name": "Ask the AI",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Give a title as JSON.",
+          "output": "json"
+        }
+      },
+      {
+        "id": "y",
+        "name": "Use the title",
+        "type": "llm_generate",
+        "config": {
+          "prompt": "Write a line about: {{ steps.x.output.data.title }}"
+        }
+      }
+    ],
+    "outputs": {
+      "title": "{{ steps.x.output.data.title }}",
+      "count": "{{ steps.x.output.data.tags }}"
+    }
+  }
+}

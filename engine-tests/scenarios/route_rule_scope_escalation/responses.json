@@ -1,0 +1,4 @@
+[
+  { "match": { "method": "GET", "path": "/proxy/Sale/Overdue" }, "status": 200, "body": { "Items": [ { "key": "ACME", "days": 35 } ] } },
+  { "match": { "method": "GET", "path": "/proxy/Sale/Overdue" }, "status": 200, "body": { "Items": [ { "key": "ACME", "days": 65 } ] } }
+]

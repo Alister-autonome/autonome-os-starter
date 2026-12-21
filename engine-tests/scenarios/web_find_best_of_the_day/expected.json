@@ -1,0 +1,33 @@
+{
+  "engine_version": "2026.10.02.1",
+  "calls": [
+    {
+      "kind": "web_find",
+      "text": "the most interesting developer site",
+      "topics": [
+        "developer",
+        "open_source"
+      ],
+      "since_days": 1,
+      "limit": 5
+    },
+    {
+      "kind": "llm",
+      "prompt_chars": 510
+    },
+    {
+      "kind": "run_report",
+      "status": "succeeded",
+      "error": null
+    }
+  ],
+  "outputs": {
+    "found": 2,
+    "first_title": "Show HN: A tiny developer site builder",
+    "first_source": "Show HN",
+    "first_url": "https://tinysite.example.com/",
+    "asked": "\"developer\" OR \"site\"",
+    "pick": "(a model would answer here)",
+    "would_send_to": "ops@example.com"
+  }
+}

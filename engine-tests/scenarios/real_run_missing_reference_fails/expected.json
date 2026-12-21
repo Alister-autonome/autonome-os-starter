@@ -1,0 +1,26 @@
+{
+  "engine_version": "2026.10.04.1",
+  "calls": [
+    {
+      "kind": "outbound",
+      "method": "POST",
+      "path": "/proxy/gmail/v1/users/me/drafts",
+      "query": null,
+      "headers": {},
+      "json": {
+        "message": {
+          "raw": "U3ViamVjdDogUHJvamVjdCB1cGRhdGVzDQpNSU1FLVZlcnNpb246IDEuMA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IGJhc2U2NA0KDQpSWFpsY25sMGFHbHVaeUJwY3lCdmJpQjBjbUZqYXk0PQ0K"
+        }
+      },
+      "form": null
+    },
+    {
+      "kind": "run_report",
+      "status": "failed",
+      "error": "Step \"Create the draft in Gmail\" didn't return \"body.id\", so {{ steps.create_draft.output.body.id }} couldn't be filled in.",
+      "failed_step": "tell_team",
+      "failed_step_name": "Tell the team the draft is ready"
+    }
+  ],
+  "refused_with": "StepError: Step \"Create the draft in Gmail\" didn't return \"body.id\", so {{ steps.create_draft.output.body.id }} couldn't be filled in."
+}
